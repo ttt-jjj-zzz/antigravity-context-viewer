@@ -1097,7 +1097,9 @@
   }
 
   petStage.addEventListener('click', () => {
-    petState.vy = -4.2;
+    if (petState.jumpY === 0) {
+      petState.vy = -4.6;
+    }
     spawnSparkles(petState.x + 21, 36, 8);
     const msgs = [
       '还剩 ' + formatK(latestState.remainingTokens) + '，稳得很！',
@@ -1120,23 +1122,14 @@
 
     petState.tick++;
 
-    // Horizontal pixel patrol
-    const speed = latestState.isWorking ? 0.95 : 0.35;
+    // Continuous horizontal pixel walk (jumps only on user click)
+    const speed = latestState.isWorking ? 0.65 : 0.35;
     const maxX = Math.max(30, w - 46);
-    if (petState.tick % 2 === 0) {
-      petState.x += petState.dir * speed;
-      if (petState.x >= maxX) { petState.x = maxX; petState.dir = -1; }
-      if (petState.x <= 8) { petState.x = 8; petState.dir = 1; }
-    }
+    petState.x += petState.dir * speed;
+    if (petState.x >= maxX) { petState.x = maxX; petState.dir = -1; }
+    if (petState.x <= 8) { petState.x = 8; petState.dir = 1; }
 
-    // Autonomous jump every ~3.5s or faster when working
-    const hopInterval = latestState.isWorking ? 55 : 190;
-    if (petState.jumpY === 0 && petState.tick % hopInterval === 0) {
-      petState.vy = latestState.isWorking ? -3.8 : -3.1;
-      spawnSparkles(petState.x + 21, 44, 4);
-    }
-
-    // Jump physics
+    // Click-triggered jump physics
     if (petState.jumpY < 0 || petState.vy < 0) {
       petState.jumpY += petState.vy;
       petState.vy += 0.32;
@@ -1160,20 +1153,21 @@
     pCtx.fillRect(Math.round(petState.x + (42 - shadowW) / 2), groundY - 2, shadowW, 3);
 
     // Choose sprite frame
+    const walkPhase = Math.floor(petState.tick / 12) % 2;
     let sprite = SPRITE_IDLE;
     if (petState.jumpY < -2) {
       sprite = SPRITE_HOP;
     } else if (petState.blinkTimer <= 0) {
       sprite = SPRITE_BLINK;
-    } else if (Math.floor(petState.tick / 14) % 2 === 1) {
+    } else if (walkPhase === 1) {
       sprite = SPRITE_WALK2;
     }
 
-    // Anti-gravity hover bob (1-2px)
-    const bob = Math.round(Math.sin(petState.tick * 0.08) * 1.5);
+    // Gentle 1px footstep cadence while walking
+    const stepBob = petState.jumpY < 0 ? 0 : (walkPhase === 1 ? -1 : 0);
     const px = 3; // 14 * 3 = 42px sprite
     const drawX = Math.round(petState.x);
-    const drawY = Math.round(groundY - 42 + petState.jumpY + bob);
+    const drawY = Math.round(groundY - 42 + petState.jumpY + stepBob);
 
     for (let r = 0; r < sprite.length; r++) {
       const row = sprite[r];
