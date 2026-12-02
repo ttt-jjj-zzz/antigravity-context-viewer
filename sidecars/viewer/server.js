@@ -118,6 +118,7 @@ function parseTranscript(item) {
   let firstTsMs = 0;
   let lastTsMs = 0;
   let activeTurnStartMs = 0;
+  let isTurnActive = false;
   let fallbackTitle = '';
   let currentEpochPoints = [];
   const allPoints = [];
@@ -144,6 +145,7 @@ function parseTranscript(item) {
 
         if (s.type === 'USER_INPUT') {
           userTurns++;
+          isTurnActive = true;
           if (tsMs > 0) activeTurnStartMs = tsMs;
           pendingTools = [];
           if (!fallbackTitle && typeof s.content === 'string') {
@@ -156,6 +158,7 @@ function parseTranscript(item) {
         } else if (s.type === 'PLANNER_RESPONSE') {
           aiSteps++;
           if (Array.isArray(s.tool_calls) && s.tool_calls.length > 0) {
+            isTurnActive = true;
             toolCalls += s.tool_calls.length;
             for (const tc of s.tool_calls) {
               const info = formatToolLabel(tc);
@@ -171,12 +174,15 @@ function parseTranscript(item) {
               toolLog.push(entry);
               pendingTools.push(entry);
             }
-          } else if (activeTurnStartMs > 0 && tsMs >= activeTurnStartMs) {
-            const dur = (tsMs - activeTurnStartMs) / 1000;
-            if (dur > 0 && dur < 1800) {
-              turnDurations.push(dur);
+          } else {
+            isTurnActive = false;
+            if (activeTurnStartMs > 0 && tsMs >= activeTurnStartMs) {
+              const dur = (tsMs - activeTurnStartMs) / 1000;
+              if (dur > 0 && dur < 1800) {
+                turnDurations.push(dur);
+              }
+              activeTurnStartMs = 0;
             }
-            activeTurnStartMs = 0;
           }
         } else if (s.type === 'GENERIC' && pendingTools.length > 0) {
           const itemTool = pendingTools.shift();
@@ -217,6 +223,7 @@ function parseTranscript(item) {
         }
 
         if (s.type === 'CHECKPOINT' && s.source === 'SYSTEM') {
+          isTurnActive = true;
           compactionCount++;
           compactionEvents.push({
             index: compactionCount,
@@ -276,6 +283,7 @@ function parseTranscript(item) {
     recentTools: toolLog.slice(-6).reverse(),
     avgLatencySec,
     lastLatencySec,
+    isTurnActive,
     firstTsMs,
     lastTsMs,
     usageSamples
@@ -397,7 +405,7 @@ function getConversationData(targetId, overrideLimit) {
     stats.avgDeltaPerStep > 0 && remainingTokens > 0
       ? Math.max(1, Math.floor(remainingTokens / stats.avgDeltaPerStep))
       : null;
-  const isWorking = stats.lastTsMs > 0 && (Date.now() - stats.lastTsMs) < 12000;
+  const isWorking = stats.isTurnActive && stats.lastTsMs > 0 && (Date.now() - stats.lastTsMs) < 600000;
 
   return {
     id: item.id,
