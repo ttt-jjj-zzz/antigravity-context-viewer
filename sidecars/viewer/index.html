@@ -3,18 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gemini 上下文监控</title>
+<title>Gemini 上下文与遥测监控</title>
 <style>
   :root {
     --bg: #eef3fc;
-    --card: rgba(255, 255, 255, 0.88);
-    --card-solid: #ffffff;
+    --card: rgba(255, 255, 255, 0.90);
     --card-border: rgba(66, 133, 244, 0.16);
     --fg: #1f1f1f;
     --sub: #5f6368;
     --muted: #80868b;
     --track: #e3e9f4;
-    --surface-soft: rgba(240, 244, 250, 0.9);
+    --surface-soft: rgba(240, 244, 250, 0.92);
 
     --g-blue: #4285f4;
     --g-red: #ea4335;
@@ -31,20 +30,19 @@
     --tile-purple-bg: linear-gradient(135deg, rgba(155, 114, 203, 0.13), rgba(217, 101, 112, 0.04));
     --tile-purple-bd: rgba(155, 114, 203, 0.26);
 
-    --shadow: 0 8px 26px rgba(66, 133, 244, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
+    --shadow: 0 8px 24px rgba(66, 133, 244, 0.08), 0 1px 4px rgba(0, 0, 0, 0.04);
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #0d0f14;
-      --card: rgba(24, 27, 35, 0.88);
-      --card-solid: #181b23;
+      --card: rgba(24, 27, 35, 0.90);
       --card-border: rgba(138, 180, 248, 0.15);
       --fg: #eef0f6;
       --sub: #a8b0bc;
       --muted: #7c8492;
       --track: #262a36;
-      --surface-soft: rgba(34, 38, 49, 0.9);
+      --surface-soft: rgba(34, 38, 49, 0.92);
 
       --tile-blue-bg: linear-gradient(135deg, rgba(66, 133, 244, 0.18), rgba(66, 133, 244, 0.05));
       --tile-blue-bd: rgba(66, 133, 244, 0.30);
@@ -55,20 +53,19 @@
       --tile-purple-bg: linear-gradient(135deg, rgba(155, 114, 203, 0.20), rgba(217, 101, 112, 0.06));
       --tile-purple-bd: rgba(155, 114, 203, 0.32);
 
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 24px rgba(66, 133, 244, 0.07);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.48), 0 0 22px rgba(66, 133, 244, 0.07);
     }
   }
 
   :root[data-theme="dark"] {
     --bg: #0d0f14;
-    --card: rgba(24, 27, 35, 0.88);
-    --card-solid: #181b23;
+    --card: rgba(24, 27, 35, 0.90);
     --card-border: rgba(138, 180, 248, 0.15);
     --fg: #eef0f6;
     --sub: #a8b0bc;
     --muted: #7c8492;
     --track: #262a36;
-    --surface-soft: rgba(34, 38, 49, 0.9);
+    --surface-soft: rgba(34, 38, 49, 0.92);
 
     --tile-blue-bg: linear-gradient(135deg, rgba(66, 133, 244, 0.18), rgba(66, 133, 244, 0.05));
     --tile-blue-bd: rgba(66, 133, 244, 0.30);
@@ -79,7 +76,7 @@
     --tile-purple-bg: linear-gradient(135deg, rgba(155, 114, 203, 0.20), rgba(217, 101, 112, 0.06));
     --tile-purple-bd: rgba(155, 114, 203, 0.32);
 
-    --shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 24px rgba(66, 133, 244, 0.07);
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.48), 0 0 22px rgba(66, 133, 244, 0.07);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -94,7 +91,7 @@
     background-attachment: fixed;
     color: var(--fg);
     font-family: "Google Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
-    padding: 12px;
+    padding: 10px;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -104,7 +101,7 @@
   .dashboard {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     flex: 1;
   }
 
@@ -113,7 +110,7 @@
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border: 1px solid var(--card-border);
-    border-radius: 22px;
+    border-radius: 20px;
     box-shadow: var(--shadow);
     overflow: hidden;
   }
@@ -131,10 +128,10 @@
   }
 
   .card-pad {
-    padding: 16px 18px;
+    padding: 13px 15px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 11px;
   }
 
   .card-grow .card-pad {
@@ -153,25 +150,25 @@
   .model-badge {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 5px 13px 5px 10px;
+    gap: 7px;
+    padding: 4px 12px 4px 9px;
     border-radius: 9999px;
     background: linear-gradient(135deg, rgba(66, 133, 244, 0.13), rgba(155, 114, 203, 0.13), rgba(217, 101, 112, 0.10));
     border: 1px solid rgba(66, 133, 244, 0.24);
+    flex-shrink: 0;
   }
 
   .model-name {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
-    letter-spacing: -0.01em;
     background: linear-gradient(90deg, #1a73e8, #8e54e9, #d96570);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   .live-dot {
-    width: 7px;
-    height: 7px;
+    width: 6.5px;
+    height: 6.5px;
     border-radius: 50%;
     background: #34a853;
     box-shadow: 0 0 8px rgba(52, 168, 83, 0.85);
@@ -198,16 +195,12 @@
     background: transparent;
     color: var(--sub);
     font-family: inherit;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
-    padding: 5px 13px;
+    padding: 4px 12px;
     border-radius: 9999px;
     cursor: pointer;
     transition: all 0.25s cubic-bezier(0.2, 0, 0, 1);
-  }
-
-  .seg-btn:hover:not(.active) {
-    color: var(--fg);
   }
 
   .seg-btn.active {
@@ -216,29 +209,61 @@
     box-shadow: 0 3px 10px rgba(66, 133, 244, 0.36);
   }
 
-  /* Hero Row with Radial Gauge */
-  .hero-main {
+  /* Title + Latency bar */
+  .title-strip {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    background: var(--surface-soft);
+    border: 1px solid var(--card-border);
+  }
+
+  .conv-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--fg);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .latency-chip {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--sub);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  /* Hero Stage: Left Numbers + Pixel Pet Runway, Right Shallow-Water Vial */
+  .hero-stage {
+    display: flex;
+    align-items: stretch;
     justify-content: space-between;
     gap: 12px;
   }
 
   .hero-left {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    min-width: 0;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   .hero-numbers {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: 5px;
   }
 
   .used-val {
-    font-size: 36px;
+    font-size: 32px;
     font-weight: 700;
     letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
@@ -263,94 +288,128 @@
   }
 
   .limit-val {
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
     color: var(--sub);
   }
 
   .hero-sub {
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--sub);
     font-weight: 500;
   }
 
-  .ring-wrap {
+  /* Pixel Mascot Stage (Obsidian Prism Pixel Style) */
+  .pet-stage {
     position: relative;
-    width: 68px;
-    height: 68px;
-    flex-shrink: 0;
+    height: 64px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+    border: 1px solid var(--card-border);
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
   }
 
-  .ring-wrap svg {
-    transform: rotate(-90deg);
+  .pet-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
   }
 
-  .ring-center {
+  .pet-bubble {
     position: absolute;
-    inset: 0;
+    top: 5px;
+    right: 8px;
+    max-width: 68%;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 9px;
+    padding: 3px 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--fg);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .pet-bubble.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* 512K Shallow-Water Vial */
+  .vial-col {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    gap: 4px;
+    flex-shrink: 0;
   }
 
-  .ring-pct {
-    font-size: 14px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--fg);
-  }
-
-  /* Progress Bar */
-  .progress-container {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .bar-track {
+  .vial-box {
     position: relative;
-    height: 12px;
-    background: var(--track);
-    border-radius: 9999px;
+    width: 68px;
+    height: 112px;
+    border-radius: 20px;
+    border: 2px solid rgba(66, 133, 244, 0.30);
+    background: var(--surface-soft);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(66, 133, 244, 0.14);
     overflow: hidden;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    cursor: pointer;
   }
 
-  .bar-fill {
+  .vial-box canvas {
+    width: 100%;
     height: 100%;
-    width: 0%;
-    border-radius: 9999px;
-    background: linear-gradient(90deg, #4285f4 0%, #34a853 35%, #fbbc05 70%, #9b72cb 100%);
-    background-size: 200% 100%;
-    box-shadow: 0 0 12px rgba(66, 133, 244, 0.42);
-    transition: width 0.5s cubic-bezier(0.2, 0, 0, 1);
-    animation: gradientMove 4s linear infinite;
+    display: block;
   }
 
-  @keyframes gradientMove {
-    0% { background-position: 0% 50%; }
-    100% { background-position: 200% 50%; }
-  }
-
-  .bar-tick {
+  .vial-glass {
     position: absolute;
-    left: 50%;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    transform: translateX(-50%);
-    background: rgba(255, 255, 255, 0.85);
+    inset: 4px auto 8px 6px;
+    width: 7px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0.08));
     pointer-events: none;
   }
 
-  .bar-scale-labels {
+  .vial-pct {
+    position: absolute;
+    inset: 0;
     display: flex;
-    justify-content: space-between;
-    font-size: 10.5px;
-    font-weight: 500;
-    color: var(--muted);
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
+    color: var(--fg);
+    text-shadow: 0 1px 4px rgba(255, 255, 255, 0.7);
+    pointer-events: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .vial-pct {
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+    }
+  }
+
+  :root[data-theme="dark"] .vial-pct {
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+  }
+
+  .vial-cap {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
   }
 
   /* 2x2 Bento Tiles */
@@ -361,11 +420,11 @@
   }
 
   .metric-tile {
-    border-radius: 15px;
-    padding: 10px 12px;
+    border-radius: 14px;
+    padding: 8px 11px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     border: 1px solid transparent;
   }
 
@@ -374,43 +433,36 @@
   .tile-amber { background: var(--tile-amber-bg); border-color: var(--tile-amber-bd); }
   .tile-purple { background: var(--tile-purple-bg); border-color: var(--tile-purple-bd); }
 
-  .tile-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-  }
-
   .tile-title {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 11px;
+    gap: 5px;
+    font-size: 10.5px;
     font-weight: 600;
     color: var(--sub);
   }
 
   .tile-dot {
-    width: 7px;
-    height: 7px;
+    width: 6.5px;
+    height: 6.5px;
     border-radius: 50%;
     flex-shrink: 0;
   }
 
   .metric-value {
-    font-size: 16px;
+    font-size: 14.5px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--fg);
   }
 
   .metric-sub {
-    font-size: 10.5px;
+    font-size: 10px;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
 
-  /* Card Titles */
+  /* Section Heads */
   .section-head {
     display: flex;
     align-items: center;
@@ -421,31 +473,52 @@
   .section-title {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 12.5px;
+    gap: 6px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--fg);
   }
 
   .section-chip {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
     color: var(--sub);
     background: var(--surface-soft);
     border: 1px solid var(--card-border);
-    padding: 3px 9px;
+    padding: 2px 8px;
     border-radius: 9999px;
     font-variant-numeric: tabular-nums;
   }
 
+  /* 3-col Quota & Latency */
+  .quota-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .quota-pill {
+    background: var(--surface-soft);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .q-label { font-size: 10px; color: var(--muted); font-weight: 600; }
+  .q-val { font-size: 13px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .q-sub { font-size: 9.5px; color: var(--sub); font-variant-numeric: tabular-nums; }
+
   /* Trajectory Chart */
   .chart-box {
     width: 100%;
-    height: 112px;
+    height: 86px;
     background: var(--surface-soft);
     border: 1px solid var(--card-border);
-    border-radius: 14px;
-    padding: 8px 8px 4px;
+    border-radius: 13px;
+    padding: 6px 8px 3px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -453,105 +526,78 @@
 
   .chart-box svg {
     width: 100%;
-    height: 82px;
+    height: 60px;
     overflow: visible;
   }
 
   .chart-foot {
     display: flex;
     justify-content: space-between;
-    font-size: 10px;
+    font-size: 9.5px;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
 
-  /* Token Composition Stacked Bar */
-  .stack-bar {
-    height: 10px;
-    border-radius: 9999px;
-    overflow: hidden;
-    display: flex;
-    gap: 2px;
-    background: var(--track);
-  }
-
-  .stack-seg {
-    height: 100%;
-    transition: width 0.45s cubic-bezier(0.2, 0, 0, 1);
-  }
-
-  .legend-row {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .legend-item {
+  /* Tool Timeline */
+  .tool-list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 5px;
+  }
+
+  .tool-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 9px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+    border: 1px solid var(--card-border);
     font-size: 11px;
   }
 
-  .legend-key {
+  .tool-left {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .tool-name {
+    font-weight: 700;
+    color: var(--fg);
+    flex-shrink: 0;
+  }
+
+  .tool-detail {
     color: var(--sub);
-    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
-  .legend-val {
-    font-weight: 700;
-    color: var(--fg);
-    font-variant-numeric: tabular-nums;
-    padding-left: 12px;
-  }
-
-  .telemetry-strip {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    padding-top: 2px;
-  }
-
-  .tele-pill {
-    background: var(--surface-soft);
-    border: 1px solid var(--card-border);
-    border-radius: 12px;
-    padding: 7px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .tele-k {
-    font-size: 10.5px;
+  .tool-meta {
+    font-size: 10px;
     color: var(--muted);
-    font-weight: 500;
-  }
-
-  .tele-v {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--fg);
     font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
   }
 
-  /* Compaction Log List */
+  /* Compaction Timeline & Banner */
   .timeline-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
   }
 
   .timeline-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 11.5px;
-    padding: 7px 10px;
-    border-radius: 11px;
+    font-size: 11px;
+    padding: 6px 9px;
+    border-radius: 10px;
     background: var(--surface-soft);
     border: 1px solid var(--card-border);
     font-variant-numeric: tabular-nums;
@@ -560,54 +606,50 @@
   .timeline-left {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     color: var(--fg);
     font-weight: 600;
   }
 
   .timeline-badge {
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 6px;
+    padding: 1px 5px;
+    border-radius: 5px;
     background: rgba(155, 114, 203, 0.16);
     color: #9b72cb;
   }
 
-  .timeline-right {
-    color: var(--sub);
-    font-size: 11px;
-  }
+  .timeline-right { color: var(--sub); font-size: 10.5px; }
 
   .timeline-empty {
-    font-size: 11.5px;
+    font-size: 11px;
     color: var(--sub);
-    padding: 8px 10px;
-    border-radius: 11px;
+    padding: 6px 9px;
+    border-radius: 10px;
     background: var(--surface-soft);
     border: 1px dashed var(--card-border);
     text-align: center;
   }
 
-  /* Status Banner */
   .status-banner {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 13px;
-    border-radius: 14px;
+    gap: 9px;
+    padding: 9px 12px;
+    border-radius: 13px;
     background: linear-gradient(135deg, rgba(52, 168, 83, 0.12), rgba(66, 133, 244, 0.08));
     border: 1px solid rgba(52, 168, 83, 0.25);
     color: #137333;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
-    line-height: 1.4;
+    line-height: 1.35;
     transition: all 0.3s;
   }
 
   .status-icon {
-    width: 18px;
-    height: 18px;
+    width: 17px;
+    height: 17px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -618,7 +660,7 @@
 <body>
 
 <div class="dashboard">
-  <!-- Card 1: Hero Context & 4-Color Bento -->
+  <!-- Card 1: Title + Pixel Pet + 512K Shallow-Water Vial + Bento -->
   <div class="card">
     <div class="google-strip"></div>
     <div class="card-pad">
@@ -634,72 +676,58 @@
         </div>
       </div>
 
-      <div class="hero-main">
+      <!-- Conversation Title & Response Latency -->
+      <div class="title-strip">
+        <span class="conv-title" id="convTitle">加载对话标题...</span>
+        <span class="latency-chip" id="latencyChip">响应 --</span>
+      </div>
+
+      <!-- Hero Stage: Numbers + Pixel Pet + Shallow-Water Vial -->
+      <div class="hero-stage">
         <div class="hero-left">
-          <div class="hero-numbers">
-            <span class="used-val" id="usedVal">0k</span>
-            <span class="limit-val">/ <span id="limitVal">512k</span></span>
+          <div>
+            <div class="hero-numbers">
+              <span class="used-val" id="usedVal">0k</span>
+              <span class="limit-val">/ <span id="limitVal">512k</span></span>
+            </div>
+            <div class="hero-sub" id="heroSub">距 512k 自动压缩还剩 512.0k</div>
           </div>
-          <div class="hero-sub" id="heroSub">距 512k 自动压缩线还剩 512.0k</div>
+
+          <div class="pet-stage" id="petStage" title="点一点小宠物互动">
+            <canvas id="petCanvas"></canvas>
+            <div class="pet-bubble" id="petBubble">你好呀！</div>
+          </div>
         </div>
-        <div class="ring-wrap">
-          <svg width="68" height="68" viewBox="0 0 68 68">
-            <defs>
-              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#4285F4"/>
-                <stop offset="45%" stop-color="#9B72CB"/>
-                <stop offset="100%" stop-color="#EA4335"/>
-              </linearGradient>
-            </defs>
-            <circle cx="34" cy="34" r="28" fill="none" stroke="var(--track)" stroke-width="6"/>
-            <circle id="ringArc" cx="34" cy="34" r="28" fill="none" stroke="url(#ringGrad)" stroke-width="6"
-              stroke-linecap="round" stroke-dasharray="175.93" stroke-dashoffset="175.93"
-              style="transition: stroke-dashoffset 0.5s cubic-bezier(0.2, 0, 0, 1);"/>
-          </svg>
-          <div class="ring-center">
-            <span class="ring-pct" id="pctVal">0%</span>
+
+        <div class="vial-col">
+          <div class="vial-box" id="vialBox" title="512K 液位瓶（鼠标划过可晃动水面）">
+            <canvas id="vialCanvas"></canvas>
+            <div class="vial-glass"></div>
+            <div class="vial-pct" id="pctVal">0%</div>
           </div>
+          <span class="vial-cap" id="vialCap">512k 水位</span>
         </div>
       </div>
 
-      <div class="progress-container">
-        <div class="bar-track">
-          <div class="bar-fill" id="barFill"></div>
-          <div class="bar-tick" id="barTick"></div>
-        </div>
-        <div class="bar-scale-labels">
-          <span>0</span>
-          <span id="midLabel">256k</span>
-          <span id="endLabel">512k</span>
-        </div>
-      </div>
-
+      <!-- 2x2 Google Bento Tiles -->
       <div class="bento-4">
         <div class="metric-tile tile-blue">
-          <div class="tile-head">
-            <span class="tile-title"><span class="tile-dot" style="background:#4285f4"></span>已用上下文</span>
-          </div>
+          <span class="tile-title"><span class="tile-dot" style="background:#4285f4"></span>已用上下文</span>
           <span class="metric-value" id="exactUsed">0</span>
-          <span class="metric-sub" id="peakNote">会话峰值 0k</span>
+          <span class="metric-sub" id="peakNote">峰值 0k</span>
         </div>
         <div class="metric-tile tile-green">
-          <div class="tile-head">
-            <span class="tile-title"><span class="tile-dot" style="background:#34a853"></span>剩余额度</span>
-          </div>
+          <span class="tile-title"><span class="tile-dot" style="background:#34a853"></span>剩余额度</span>
           <span class="metric-value" id="exactRemain">512,000</span>
           <span class="metric-sub" id="estStepsNote">余量充足</span>
         </div>
         <div class="metric-tile tile-amber">
-          <div class="tile-head">
-            <span class="tile-title"><span class="tile-dot" style="background:#fbbc05"></span>缓存命中</span>
-          </div>
+          <span class="tile-title"><span class="tile-dot" style="background:#fbbc05"></span>缓存命中</span>
           <span class="metric-value" id="cacheRate">0%</span>
           <span class="metric-sub" id="cacheSub">复用 0k</span>
         </div>
         <div class="metric-tile tile-purple">
-          <div class="tile-head">
-            <span class="tile-title"><span class="tile-dot" id="compactDot" style="background:#9b72cb"></span>自动压缩</span>
-          </div>
+          <span class="tile-title"><span class="tile-dot" id="compactDot" style="background:#9b72cb"></span>自动压缩</span>
           <span class="metric-value" id="exactCompacts">0 次</span>
           <span class="metric-sub" id="compactSub">记忆完整</span>
         </div>
@@ -707,91 +735,86 @@
     </div>
   </div>
 
-  <!-- Card 2: Context Growth Trajectory -->
+  <!-- Card 2: Recent Quota (5h / Today / 7d) + Latency -->
   <div class="card">
-    <div class="card-pad" style="gap: 10px;">
+    <div class="card-pad" style="gap: 9px;">
       <div class="section-head">
         <span class="section-title">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4285f4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fbbc05" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          近期用量与额度统计
+        </span>
+        <span class="section-chip" id="latencySubChip">上轮 --</span>
+      </div>
+      <div class="quota-grid">
+        <div class="quota-pill">
+          <span class="q-label">近 5 小时</span>
+          <span class="q-val" id="q5hTok">0k</span>
+          <span class="q-sub" id="q5hMeta">0 轮 · 0 会话</span>
+        </div>
+        <div class="quota-pill">
+          <span class="q-label">今日累计</span>
+          <span class="q-val" id="qTodayTok">0k</span>
+          <span class="q-sub" id="qTodayMeta">0 轮 · 0 会话</span>
+        </div>
+        <div class="quota-pill">
+          <span class="q-label">近 7 天</span>
+          <span class="q-val" id="q7dTok">0k</span>
+          <span class="q-sub" id="q7dMeta">0 轮 · 0 会话</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 3: Context Trajectory -->
+  <div class="card">
+    <div class="card-pad" style="gap: 8px;">
+      <div class="section-head">
+        <span class="section-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4285f4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           上下文增长轨迹
         </span>
         <span class="section-chip" id="deltaChip">速率 --/步</span>
       </div>
       <div class="chart-box">
-        <svg id="trajSvg" viewBox="0 0 340 82" preserveAspectRatio="none"></svg>
+        <svg id="trajSvg" viewBox="0 0 340 60" preserveAspectRatio="none"></svg>
         <div class="chart-foot">
-          <span id="chartStart">起点</span>
-          <span id="chartMid">虚线 = 512k 压缩线</span>
-          <span id="chartEnd">当前</span>
+          <span>起点</span>
+          <span id="chartMid">红线 = 512k 压缩线</span>
+          <span>当前</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Card 3: Token Composition & Session Telemetry -->
+  <!-- Card 4: Live Tool Timeline -->
   <div class="card">
-    <div class="card-pad" style="gap: 11px;">
+    <div class="card-pad" style="gap: 8px;">
       <div class="section-head">
         <span class="section-title">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34a853" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 9h18M9 21V9"/></svg>
-          本轮构成与会话统计
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#34a853" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          工具调用实时流
         </span>
-        <span class="section-chip" id="turnChip">0 轮对话</span>
+        <span class="section-chip" id="toolCountChip">累计 0 次</span>
       </div>
-
-      <div class="stack-bar">
-        <div class="stack-seg" id="segCache" style="width:0%; background:#4285f4;"></div>
-        <div class="stack-seg" id="segInput" style="width:0%; background:#34a853;"></div>
-        <div class="stack-seg" id="segOutput" style="width:0%; background:#fbbc05;"></div>
-      </div>
-
-      <div class="legend-row">
-        <div class="legend-item">
-          <span class="legend-key"><span class="tile-dot" style="background:#4285f4"></span>缓存复用</span>
-          <span class="legend-val" id="valCache">0k</span>
-        </div>
-        <div class="legend-item">
-          <span class="legend-key"><span class="tile-dot" style="background:#34a853"></span>新增输入</span>
-          <span class="legend-val" id="valInput">0k</span>
-        </div>
-        <div class="legend-item">
-          <span class="legend-key"><span class="tile-dot" style="background:#fbbc05"></span>本轮输出</span>
-          <span class="legend-val" id="valOutput">0</span>
-        </div>
-      </div>
-
-      <div class="telemetry-strip">
-        <div class="tele-pill">
-          <span class="tele-k">AI 响应步数</span>
-          <span class="tele-v" id="statAiSteps">0 步</span>
-        </div>
-        <div class="tele-pill">
-          <span class="tele-k">工具调用</span>
-          <span class="tele-v" id="statTools">0 次</span>
-        </div>
-        <div class="tele-pill">
-          <span class="tele-k">累计输出</span>
-          <span class="tele-v" id="statTotalOut">0k</span>
-        </div>
+      <div class="tool-list" id="toolList">
+        <div class="timeline-empty">暂无工具调用记录</div>
       </div>
     </div>
   </div>
 
-  <!-- Card 4: Compaction Timeline & Guidance -->
+  <!-- Card 5: Compaction History & Status Banner -->
   <div class="card card-grow">
-    <div class="card-pad" style="gap: 10px;">
+    <div class="card-pad" style="gap: 8px;">
       <div class="section-head">
         <span class="section-title">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9b72cb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9b72cb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
           压缩记录与状态建议
         </span>
         <span class="section-chip" id="sessionChip">同步中</span>
       </div>
-
       <div class="timeline-list" id="timelineList">
         <div class="timeline-empty">暂未发生自动压缩，当前记忆 100% 完整</div>
       </div>
-
       <div class="status-banner" id="statusBanner">
         <div class="status-icon" id="statusIcon"></div>
         <span id="statusText">正在同步上下文数据...</span>
@@ -801,10 +824,10 @@
 </div>
 
 <script>
-  const GEMINI_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"><defs><linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4285F4"/><stop offset="45%" stop-color="#9B72CB"/><stop offset="75%" stop-color="#D96570"/><stop offset="100%" stop-color="#FBBC05"/></linearGradient></defs><path d="M12 1.5C12.4 7.2 16.8 11.6 22.5 12C16.8 12.4 12.4 16.8 12 22.5C11.6 16.8 7.2 12.4 1.5 12C7.2 11.6 11.6 7.2 12 1.5Z" fill="url(#gGrad)"/></svg>';
-  const ICON_CHECK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>';
-  const ICON_INFO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>';
-  const ICON_WARN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
+  const GEMINI_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none"><defs><linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4285F4"/><stop offset="45%" stop-color="#9B72CB"/><stop offset="75%" stop-color="#D96570"/><stop offset="100%" stop-color="#FBBC05"/></linearGradient></defs><path d="M12 1.5C12.4 7.2 16.8 11.6 22.5 12C16.8 12.4 12.4 16.8 12 22.5C11.6 16.8 7.2 12.4 1.5 12C7.2 11.6 11.6 7.2 12 1.5Z" fill="url(#gGrad)"/></svg>';
+  const ICON_CHECK = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>';
+  const ICON_INFO = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>';
+  const ICON_WARN = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
 
   function parseLuminance(colorStr) {
     if (!colorStr) return null;
@@ -814,9 +837,7 @@
       return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
     }
     const rgb = colorStr.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
-    if (rgb) {
-      return 0.299 * Number(rgb[1]) + 0.587 * Number(rgb[2]) + 0.114 * Number(rgb[3]);
-    }
+    if (rgb) return 0.299 * Number(rgb[1]) + 0.587 * Number(rgb[2]) + 0.114 * Number(rgb[3]);
     return null;
   }
 
@@ -831,39 +852,375 @@
     if (event.data && event.data.type === 'theme-change') {
       const payload = event.data.payload || {};
       const kind = payload.themeKind;
-      if (kind && /dark/i.test(kind)) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        update();
-        return;
-      }
-      if (kind && /light/i.test(kind)) {
-        document.documentElement.setAttribute('data-theme', 'light');
-        update();
-        return;
-      }
+      if (kind && /dark/i.test(kind)) { document.documentElement.setAttribute('data-theme', 'dark'); update(); return; }
+      if (kind && /light/i.test(kind)) { document.documentElement.setAttribute('data-theme', 'light'); update(); return; }
       const vars = payload.cssVariables || {};
       const bg = vars['--vscode-editor-background'] || vars['--bg'] || vars['background'];
       const lum = parseLuminance(bg);
-      if (lum !== null) {
-        document.documentElement.setAttribute('data-theme', lum < 128 ? 'dark' : 'light');
-        update();
-      }
+      if (lum !== null) { document.documentElement.setAttribute('data-theme', lum < 128 ? 'dark' : 'light'); update(); }
     }
   });
 
+  // --- Shared App State ---
   const urlParams = new URLSearchParams(window.location.search);
   const convId = urlParams.get('conversationId') || 'auto';
   let currentScale = '512k';
+  let latestState = { pct: 0, usedTokens: 0, remainingTokens: 512000, compacts: 0, isWorking: false, toolCalls: 0, cacheHitRate: 0 };
 
+  // =========================================================
+  // 1. 512K Shallow-Water Vial Physics Simulation
+  // =========================================================
+  const vialBox = document.getElementById('vialBox');
+  const vialCanvas = document.getElementById('vialCanvas');
+  const vCtx = vialCanvas.getContext('2d');
+  let vialPct = 0;
+  let targetVialPct = 0;
+  let sloshAmp = 2.2;
+  let wavePhase = 0;
+  const bubbles = Array.from({ length: 10 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 1.2 + Math.random() * 2.2,
+    vy: 0.003 + Math.random() * 0.005
+  }));
+
+  vialBox.addEventListener('mousemove', () => { sloshAmp = Math.min(8, sloshAmp + 0.9); });
+  vialBox.addEventListener('click', () => { sloshAmp = 9; });
+
+  function drawVial() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = vialBox.clientWidth || 68;
+    const h = vialBox.clientHeight || 112;
+    if (vialCanvas.width !== w * dpr || vialCanvas.height !== h * dpr) {
+      vialCanvas.width = w * dpr;
+      vialCanvas.height = h * dpr;
+    }
+    vCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    vCtx.clearRect(0, 0, w, h);
+
+    vialPct += (targetVialPct - vialPct) * 0.08;
+    sloshAmp = Math.max(1.8, sloshAmp * 0.97);
+    wavePhase += 0.075;
+
+    const fillRatio = Math.max(0.03, Math.min(0.98, vialPct / 100));
+    const waterTop = h * (1 - fillRatio);
+
+    // Liquid gradient based on threshold
+    const grad = vCtx.createLinearGradient(0, waterTop, 0, h);
+    if (vialPct < 60) {
+      grad.addColorStop(0, 'rgba(66, 133, 244, 0.85)');
+      grad.addColorStop(0.55, 'rgba(155, 114, 203, 0.88)');
+      grad.addColorStop(1, 'rgba(52, 168, 83, 0.90)');
+    } else if (vialPct < 85) {
+      grad.addColorStop(0, 'rgba(251, 188, 5, 0.88)');
+      grad.addColorStop(1, 'rgba(250, 123, 23, 0.92)');
+    } else {
+      grad.addColorStop(0, 'rgba(234, 67, 53, 0.90)');
+      grad.addColorStop(1, 'rgba(217, 48, 37, 0.95)');
+    }
+
+    // Back wave
+    vCtx.beginPath();
+    vCtx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 2) {
+      const y = waterTop + Math.sin(x * 0.09 - wavePhase * 0.8) * (sloshAmp * 0.7);
+      vCtx.lineTo(x, y);
+    }
+    vCtx.lineTo(w, h);
+    vCtx.closePath();
+    vCtx.fillStyle = 'rgba(255,255,255,0.18)';
+    vCtx.fill();
+
+    // Front main shallow-water wave
+    vCtx.beginPath();
+    vCtx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 2) {
+      const y = waterTop + Math.sin(x * 0.11 + wavePhase) * sloshAmp;
+      vCtx.lineTo(x, y);
+    }
+    vCtx.lineTo(w, h);
+    vCtx.closePath();
+    vCtx.fillStyle = grad;
+    vCtx.fill();
+
+    // Rising bubbles inside liquid
+    vCtx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    for (const b of bubbles) {
+      b.y -= b.vy;
+      if (b.y < 1 - fillRatio + 0.04) {
+        b.y = 0.98;
+        b.x = 0.15 + Math.random() * 0.7;
+      }
+      const py = b.y * h;
+      if (py > waterTop + 4) {
+        vCtx.beginPath();
+        vCtx.arc(b.x * w, py, b.r, 0, Math.PI * 2);
+        vCtx.fill();
+      }
+    }
+
+    // In 1024k mode, draw 512k red meniscus marker line
+    if (currentScale === '1024k') {
+      const y512 = h * 0.5;
+      vCtx.save();
+      vCtx.strokeStyle = 'rgba(234, 67, 53, 0.8)';
+      vCtx.lineWidth = 1.5;
+      vCtx.setLineDash([3, 2]);
+      vCtx.beginPath();
+      vCtx.moveTo(0, y512);
+      vCtx.lineTo(w, y512);
+      vCtx.stroke();
+      vCtx.restore();
+    }
+
+    requestAnimationFrame(drawVial);
+  }
+
+  // =========================================================
+  // 2. Retro Pixel Mascot "Pixel Agy" (Obsidian Prism Style)
+  // =========================================================
+  const petStage = document.getElementById('petStage');
+  const petCanvas = document.getElementById('petCanvas');
+  const petBubble = document.getElementById('petBubble');
+  const pCtx = petCanvas.getContext('2d');
+
+  const PAL = {
+    K: '#1e2436',
+    B: '#4285f4',
+    L: '#8ab4f8',
+    P: '#9b72cb',
+    W: '#ffffff',
+    Y: '#fbbc05',
+    R: '#ea4335',
+    G: '#34a853',
+    C: '#38bdf8'
+  };
+
+  const SPRITE_IDLE = [
+    '......YY......',
+    '.....YWWY.....',
+    '..............',
+    '...KK....KK...',
+    '..KBLK..KLBK..',
+    '..KBBBBBBBBK..',
+    '.KBLBBBBBBBPK.',
+    '.KBBWKBBWKBBK.',
+    '.KBBKKBBKKBBK.',
+    '.KBRBPBBPBRBK.',
+    '..KBPPPPPPBK..',
+    '...KKKKKKKK...',
+    '...KK....KK...',
+    '..............'
+  ];
+
+  const SPRITE_BLINK = [
+    '......YY......',
+    '.....YWWY.....',
+    '..............',
+    '...KK....KK...',
+    '..KBLK..KLBK..',
+    '..KBBBBBBBBK..',
+    '.KBLBBBBBBBPK.',
+    '.KBBBBBBBBBBK.',
+    '.KBBKKBBKKBBK.',
+    '.KBRBPBBPBRBK.',
+    '..KBPPPPPPBK..',
+    '...KKKKKKKK...',
+    '...KK....KK...',
+    '..............'
+  ];
+
+  const SPRITE_HOP = [
+    '.....YWWY.....',
+    '......YY......',
+    '...KK....KK...',
+    '..KBLK..KLBK..',
+    '..KBBBBBBBBK..',
+    '.KBLBBBBBBBPK.',
+    '.KBBWKBBWKBBK.',
+    '.KBBKKBBKKBBK.',
+    '.KBRBPBBPBRBK.',
+    '..KBPPPPPPBK..',
+    '...KKKKKKKK...',
+    '....KK..KK....',
+    '..............',
+    '..............'
+  ];
+
+  const SPRITE_WALK2 = [
+    '......YY......',
+    '.....YWWY.....',
+    '..............',
+    '...KK....KK...',
+    '..KBLK..KLBK..',
+    '..KBBBBBBBBK..',
+    '.KBLBBBBBBBPK.',
+    '.KBBWKBBWKBBK.',
+    '.KBBKKBBKKBBK.',
+    '.KBRBPBBPBRBK.',
+    '..KBPPPPPPBK..',
+    '...KKKKKKKK...',
+    '..KK......KK..',
+    '..............'
+  ];
+
+  const petState = {
+    x: 24,
+    dir: 1,
+    vy: 0,
+    jumpY: 0,
+    tick: 0,
+    blinkTimer: 90,
+    sparkles: []
+  };
+
+  let bubbleTimer = null;
+  function showPetSpeech(msg) {
+    petBubble.textContent = msg;
+    petBubble.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => petBubble.classList.remove('show'), 2800);
+  }
+
+  function spawnSparkles(x, y, count) {
+    const colors = ['#4285f4', '#ea4335', '#fbbc05', '#34a853', '#9b72cb'];
+    for (let i = 0; i < count; i++) {
+      petState.sparkles.push({
+        x: x + (Math.random() - 0.5) * 26,
+        y: y + (Math.random() - 0.5) * 14,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: -0.6 - Math.random() * 1.2,
+        life: 24 + Math.random() * 14,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      });
+    }
+  }
+
+  petStage.addEventListener('click', () => {
+    petState.vy = -4.2;
+    spawnSparkles(petState.x + 21, 36, 8);
+    const msgs = [
+      '还剩 ' + formatK(latestState.remainingTokens) + '，稳得很！',
+      '当前缓存命中 ' + latestState.cacheHitRate + '% ✨',
+      '已累计调用 ' + latestState.toolCalls + ' 次工具啦',
+      latestState.compacts > 0 ? '已自动压缩 ' + latestState.compacts + ' 次' : '记忆 100% 完整无损！'
+    ];
+    showPetSpeech(msgs[Math.floor(Math.random() * msgs.length)]);
+  });
+
+  function drawPixelPet() {
+    const w = petStage.clientWidth || 200;
+    const h = petStage.clientHeight || 64;
+    if (petCanvas.width !== w || petCanvas.height !== h) {
+      petCanvas.width = w;
+      petCanvas.height = h;
+    }
+    pCtx.imageSmoothingEnabled = false;
+    pCtx.clearRect(0, 0, w, h);
+
+    petState.tick++;
+
+    // Horizontal pixel patrol
+    const speed = latestState.isWorking ? 0.95 : 0.35;
+    const maxX = Math.max(30, w - 46);
+    if (petState.tick % 2 === 0) {
+      petState.x += petState.dir * speed;
+      if (petState.x >= maxX) { petState.x = maxX; petState.dir = -1; }
+      if (petState.x <= 8) { petState.x = 8; petState.dir = 1; }
+    }
+
+    // Autonomous jump every ~3.5s or faster when working
+    const hopInterval = latestState.isWorking ? 55 : 190;
+    if (petState.jumpY === 0 && petState.tick % hopInterval === 0) {
+      petState.vy = latestState.isWorking ? -3.8 : -3.1;
+      spawnSparkles(petState.x + 21, 44, 4);
+    }
+
+    // Jump physics
+    if (petState.jumpY < 0 || petState.vy < 0) {
+      petState.jumpY += petState.vy;
+      petState.vy += 0.32;
+      if (petState.jumpY >= 0) {
+        petState.jumpY = 0;
+        petState.vy = 0;
+      }
+    }
+
+    // Blink logic
+    petState.blinkTimer--;
+    if (petState.blinkTimer < -8) petState.blinkTimer = 85 + Math.floor(Math.random() * 90);
+
+    // Subtle ground shadow + pixel stars floor
+    const groundY = h - 7;
+    pCtx.fillStyle = isDarkMode() ? 'rgba(138, 180, 248, 0.14)' : 'rgba(66, 133, 244, 0.12)';
+    pCtx.fillRect(0, groundY, w, 1);
+
+    const shadowW = Math.max(12, Math.round(26 + petState.jumpY * 0.4));
+    pCtx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+    pCtx.fillRect(Math.round(petState.x + (42 - shadowW) / 2), groundY - 2, shadowW, 3);
+
+    // Choose sprite frame
+    let sprite = SPRITE_IDLE;
+    if (petState.jumpY < -2) {
+      sprite = SPRITE_HOP;
+    } else if (petState.blinkTimer <= 0) {
+      sprite = SPRITE_BLINK;
+    } else if (Math.floor(petState.tick / 14) % 2 === 1) {
+      sprite = SPRITE_WALK2;
+    }
+
+    // Anti-gravity hover bob (1-2px)
+    const bob = Math.round(Math.sin(petState.tick * 0.08) * 1.5);
+    const px = 3; // 14 * 3 = 42px sprite
+    const drawX = Math.round(petState.x);
+    const drawY = Math.round(groundY - 42 + petState.jumpY + bob);
+
+    for (let r = 0; r < sprite.length; r++) {
+      const row = sprite[r];
+      for (let c = 0; c < row.length; c++) {
+        const ch = row[c];
+        if (ch === '.') continue;
+        const colIdx = petState.dir === -1 ? (row.length - 1 - c) : c;
+        let color = PAL[ch];
+        // Change star gem color dynamically with context status
+        if (ch === 'Y' && latestState.pct >= 85) color = '#ea4335';
+        pCtx.fillStyle = color;
+        pCtx.fillRect(drawX + colIdx * px, drawY + r * px, px, px);
+      }
+    }
+
+    // Sweat drop pixel if >= 85%
+    if (latestState.pct >= 85 && Math.floor(petState.tick / 12) % 2 === 0) {
+      pCtx.fillStyle = PAL.C;
+      pCtx.fillRect(drawX + 38, drawY + 18, 3, 4);
+    }
+
+    // Sparkle particles
+    for (let i = petState.sparkles.length - 1; i >= 0; i--) {
+      const sp = petState.sparkles[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.life--;
+      pCtx.fillStyle = sp.color;
+      pCtx.fillRect(Math.round(sp.x), Math.round(sp.y), 3, 3);
+      if (sp.life <= 0) petState.sparkles.splice(i, 1);
+    }
+
+    requestAnimationFrame(drawPixelPet);
+  }
+
+  // =========================================================
+  // 3. Dashboard Data & DOM Updates
+  // =========================================================
   const modelIcon = document.getElementById('modelIcon');
+  const convTitle = document.getElementById('convTitle');
+  const latencyChip = document.getElementById('latencyChip');
+  const latencySubChip = document.getElementById('latencySubChip');
   const usedVal = document.getElementById('usedVal');
   const limitVal = document.getElementById('limitVal');
   const heroSub = document.getElementById('heroSub');
   const pctVal = document.getElementById('pctVal');
-  const ringArc = document.getElementById('ringArc');
-  const barFill = document.getElementById('barFill');
-  const midLabel = document.getElementById('midLabel');
-  const endLabel = document.getElementById('endLabel');
+  const vialCap = document.getElementById('vialCap');
   const exactUsed = document.getElementById('exactUsed');
   const peakNote = document.getElementById('peakNote');
   const exactRemain = document.getElementById('exactRemain');
@@ -873,19 +1230,17 @@
   const exactCompacts = document.getElementById('exactCompacts');
   const compactDot = document.getElementById('compactDot');
   const compactSub = document.getElementById('compactSub');
+  const q5hTok = document.getElementById('q5hTok');
+  const q5hMeta = document.getElementById('q5hMeta');
+  const qTodayTok = document.getElementById('qTodayTok');
+  const qTodayMeta = document.getElementById('qTodayMeta');
+  const q7dTok = document.getElementById('q7dTok');
+  const q7dMeta = document.getElementById('q7dMeta');
   const deltaChip = document.getElementById('deltaChip');
   const trajSvg = document.getElementById('trajSvg');
   const chartMid = document.getElementById('chartMid');
-  const turnChip = document.getElementById('turnChip');
-  const segCache = document.getElementById('segCache');
-  const segInput = document.getElementById('segInput');
-  const segOutput = document.getElementById('segOutput');
-  const valCache = document.getElementById('valCache');
-  const valInput = document.getElementById('valInput');
-  const valOutput = document.getElementById('valOutput');
-  const statAiSteps = document.getElementById('statAiSteps');
-  const statTools = document.getElementById('statTools');
-  const statTotalOut = document.getElementById('statTotalOut');
+  const toolCountChip = document.getElementById('toolCountChip');
+  const toolList = document.getElementById('toolList');
   const sessionChip = document.getElementById('sessionChip');
   const timelineList = document.getElementById('timelineList');
   const statusBanner = document.getElementById('statusBanner');
@@ -898,17 +1253,22 @@
     currentScale = lim;
     btn512k.classList.toggle('active', lim === '512k');
     btn1024k.classList.toggle('active', lim === '1024k');
-    midLabel.textContent = lim === '1024k' ? '512k' : '256k';
-    endLabel.textContent = lim;
+    sloshAmp = 6.5;
     update();
   }
 
   function formatK(n) {
+    if (n >= 1000000) return (n / 1000000).toFixed(2) + 'M';
     if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
     return n.toString();
   }
 
-  function formatTime(isoStr) {
+  function formatCtxK(n) {
+    if (n >= 1000) return (n / 1000).toFixed(1) + 'k';
+    return n.toString();
+  }
+
+  function formatDateTime(isoStr) {
     if (!isoStr) return '';
     try {
       const d = new Date(isoStr);
@@ -917,43 +1277,56 @@
       const hh = String(d.getHours()).padStart(2, '0');
       const mi = String(d.getMinutes()).padStart(2, '0');
       return mm + '-' + dd + ' ' + hh + ':' + mi;
-    } catch (e) {
-      return '';
+    } catch (e) { return ''; }
+  }
+
+  function formatHM(isoStr) {
+    if (!isoStr) return '';
+    try {
+      const d = new Date(isoStr);
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    } catch (e) { return ''; }
+  }
+
+  function formatSec(sec) {
+    if (sec === null || sec === undefined) return '--';
+    if (sec >= 60) {
+      const m = Math.floor(sec / 60);
+      const s = Math.round(sec % 60);
+      return m + 'm' + (s > 0 ? s + 's' : '');
     }
+    return sec + 's';
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
 
   function renderChart(points, totalLimit) {
-    const W = 340;
-    const H = 82;
-    const padT = 6;
-    const padB = 4;
-    const plotH = H - padT - padB;
-
+    const W = 340, H = 60, padT = 5, padB = 3, plotH = H - padT - padB;
     if (!points || points.length < 2) {
-      trajSvg.innerHTML = '<text x="170" y="45" text-anchor="middle" font-size="11" fill="var(--muted)">等待更多对话轮次绘制轨迹...</text>';
+      trajSvg.innerHTML = '<text x="170" y="34" text-anchor="middle" font-size="11" fill="var(--muted)">等待更多对话轮次绘制轨迹...</text>';
       return;
     }
-
     const maxData = points.reduce((m, p) => Math.max(m, p.t || 0), 0);
     const maxY = Math.max(totalLimit, maxData, 10000);
     const minS = points[0].s;
     const maxS = Math.max(points[points.length - 1].s, minS + 1);
-
     const toX = (s) => ((s - minS) / (maxS - minS)) * W;
     const toY = (t) => padT + plotH - Math.min(1, Math.max(0, t / maxY)) * plotH;
 
-    let poly = '';
-    let area = '';
+    let poly = '', area = '';
     const cpMarks = [];
-
     for (let i = 0; i < points.length; i++) {
       const x = toX(points[i].s).toFixed(1);
       const y = toY(points[i].t).toFixed(1);
       poly += (i === 0 ? 'M' : 'L') + x + ',' + y + ' ';
       area += (i === 0 ? 'M' + x + ',' + (H - padB) + ' L' : 'L') + x + ',' + y + ' ';
-      if (points[i].cp) {
-        cpMarks.push({ x, y });
-      }
+      if (points[i].cp) cpMarks.push({ x, y });
     }
     const lastX = toX(points[points.length - 1].s).toFixed(1);
     const lastY = toY(points[points.length - 1].t).toFixed(1);
@@ -963,11 +1336,10 @@
     const compactLine = 512000 <= maxY
       ? '<line x1="0" y1="' + compactY + '" x2="' + W + '" y2="' + compactY + '" stroke="#ea4335" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="4 3"/>'
       : '';
-
     let cpSvg = '';
     for (const m of cpMarks) {
       cpSvg += '<line x1="' + m.x + '" y1="' + padT + '" x2="' + m.x + '" y2="' + (H - padB) + '" stroke="#9b72cb" stroke-opacity="0.55" stroke-width="1.2" stroke-dasharray="2 2"/>';
-      cpSvg += '<circle cx="' + m.x + '" cy="' + m.y + '" r="3.2" fill="#9b72cb" stroke="#ffffff" stroke-width="1.2"/>';
+      cpSvg += '<circle cx="' + m.x + '" cy="' + m.y + '" r="3" fill="#9b72cb" stroke="#ffffff" stroke-width="1.1"/>';
     }
 
     trajSvg.innerHTML =
@@ -985,9 +1357,9 @@
       '</defs>' +
       compactLine +
       '<path d="' + area + '" fill="url(#areaGrad)"/>' +
-      '<path d="' + poly + '" fill="none" stroke="url(#lineGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + poly + '" fill="none" stroke="url(#lineGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
       cpSvg +
-      '<circle cx="' + lastX + '" cy="' + lastY + '" r="3.8" fill="#4285f4" stroke="#ffffff" stroke-width="1.5"/>';
+      '<circle cx="' + lastX + '" cy="' + lastY + '" r="3.4" fill="#4285f4" stroke="#ffffff" stroke-width="1.4"/>';
   }
 
   function applyBanner(tone, iconSvg, text) {
@@ -1024,54 +1396,53 @@
       const total = data.totalLimit || 512000;
       const pct = data.pct || 0;
       const remain = data.remainingTokens || 0;
+      const compacts = data.compactionCount || 0;
       const dark = isDarkMode();
 
+      if (Math.abs(targetVialPct - pct) > 0.3) sloshAmp = Math.min(7, sloshAmp + 2.5);
+      targetVialPct = pct;
+
+      latestState = {
+        pct,
+        usedTokens: used,
+        remainingTokens: remain,
+        compacts,
+        isWorking: Boolean(data.isWorking),
+        toolCalls: data.toolCalls || 0,
+        cacheHitRate: data.cacheHitRate || 0
+      };
+
+      convTitle.textContent = data.title || '当前对话';
+      latencyChip.textContent = data.avgLatencySec ? ('均耗时 ' + formatSec(data.avgLatencySec)) : '响应 --';
+      latencySubChip.textContent = data.lastLatencySec ? ('上轮 ' + formatSec(data.lastLatencySec)) : '上轮 --';
+
       limitVal.textContent = data.limitLabel || currentScale;
-      usedVal.textContent = formatK(used);
+      usedVal.textContent = formatCtxK(used);
       pctVal.textContent = pct + '%';
+      vialCap.textContent = currentScale === '512k' ? '512k 液位' : '1024k 液位';
 
       if (currentScale === '512k') {
         heroSub.textContent = remain > 0
-          ? '距 512k 自动压缩线还剩 ' + formatK(remain)
-          : '已触发/达到 512k 自动压缩线';
+          ? '距 512k 自动压缩还剩 ' + formatCtxK(remain)
+          : '已触发/达到 512k 压缩线';
         chartMid.textContent = '红线 = 512k 压缩线';
       } else {
-        heroSub.textContent = '原生 1024k 容量 · 已用 ' + pct + '%（客户端约 512k 压缩）';
+        heroSub.textContent = '原生 1024k · 客户端约 512k 压缩';
         chartMid.textContent = '红线 = 512k 客户端压缩线';
       }
 
-      // Update radial ring (circumference = 2 * PI * 28 = 175.93)
-      const C = 175.93;
-      ringArc.style.strokeDashoffset = (C * (1 - Math.min(100, pct) / 100)).toFixed(2);
-
-      // Update progress bar
-      barFill.style.width = Math.min(100, pct) + '%';
-      if (pct < 60) {
-        barFill.style.background = 'linear-gradient(90deg, #4285f4 0%, #34a853 35%, #fbbc05 70%, #9b72cb 100%)';
-        barFill.style.boxShadow = '0 0 12px rgba(66, 133, 244, 0.42)';
-      } else if (pct < 85) {
-        barFill.style.background = 'linear-gradient(90deg, #fbbc05 0%, #fa7b17 55%, #ea4335 100%)';
-        barFill.style.boxShadow = '0 0 12px rgba(251, 188, 5, 0.45)';
-      } else {
-        barFill.style.background = 'linear-gradient(90deg, #ea4335 0%, #d93025 50%, #ff5252 100%)';
-        barFill.style.boxShadow = '0 0 12px rgba(234, 67, 53, 0.5)';
-      }
-
-      // 4 Bento tiles
       exactUsed.textContent = used.toLocaleString();
-      peakNote.textContent = '会话峰值 ' + formatK(data.peakTokens || used);
+      peakNote.textContent = '峰值 ' + formatCtxK(data.peakTokens || used);
       exactRemain.textContent = remain.toLocaleString();
-      estStepsNote.textContent = data.estStepsLeft ? ('按当前速率约余 ' + data.estStepsLeft + ' 步') : '余量充足';
-
+      estStepsNote.textContent = data.estStepsLeft ? ('约可再跑 ' + data.estStepsLeft + ' 步') : '余量充足';
       cacheRate.textContent = (data.cacheHitRate || 0) + '%';
-      cacheSub.textContent = '复用 ' + formatK(data.latestCache || 0);
+      cacheSub.textContent = '复用 ' + formatCtxK(data.latestCache || 0);
 
-      const compacts = data.compactionCount || 0;
       exactCompacts.textContent = compacts + ' 次';
       if (compacts >= 3) {
         compactDot.style.background = '#ea4335';
         exactCompacts.style.color = dark ? '#f28b82' : '#c5221f';
-        compactSub.textContent = '建议新开会话';
+        compactSub.textContent = '建议开新对话';
       } else if (compacts === 2) {
         compactDot.style.background = '#fbbc05';
         exactCompacts.style.color = dark ? '#fdd663' : '#b06000';
@@ -1083,48 +1454,58 @@
       } else {
         compactDot.style.background = '#9b72cb';
         exactCompacts.style.color = 'var(--fg)';
-        compactSub.textContent = '记忆完整无损';
+        compactSub.textContent = '记忆完整';
       }
+
+      // Quota 5h / Today / 7d
+      const qt = data.quota || {};
+      const h5 = qt.h5 || { turns: 0, netTokens: 0, sessions: 0 };
+      const td = qt.today || { turns: 0, netTokens: 0, sessions: 0 };
+      const d7 = qt.d7 || { turns: 0, netTokens: 0, sessions: 0 };
+      q5hTok.textContent = formatK(h5.netTokens);
+      q5hMeta.textContent = h5.turns + ' 轮 · ' + h5.sessions + ' 会话';
+      qTodayTok.textContent = formatK(td.netTokens);
+      qTodayMeta.textContent = td.turns + ' 轮 · ' + td.sessions + ' 会话';
+      q7dTok.textContent = formatK(d7.netTokens);
+      q7dMeta.textContent = d7.turns + ' 轮 · ' + d7.sessions + ' 会话';
 
       // Trajectory Chart
-      deltaChip.textContent = data.avgDeltaPerStep > 0 ? ('速率 +' + formatK(data.avgDeltaPerStep) + '/步') : '速率 --/步';
+      deltaChip.textContent = data.avgDeltaPerStep > 0 ? ('速率 +' + formatCtxK(data.avgDeltaPerStep) + '/步') : '速率 --/步';
       renderChart(data.chartPoints || [], total);
 
-      // Token composition
-      const cTok = data.latestCache || 0;
-      const iTok = data.latestInput || 0;
-      const oTok = data.latestOutput || 0;
-      const sumTok = cTok + iTok + oTok;
-      if (sumTok > 0) {
-        segCache.style.width = ((cTok / sumTok) * 100).toFixed(1) + '%';
-        segInput.style.width = ((iTok / sumTok) * 100).toFixed(1) + '%';
-        segOutput.style.width = ((oTok / sumTok) * 100).toFixed(1) + '%';
+      // Tool Timeline
+      toolCountChip.textContent = '累计 ' + (data.toolCalls || 0) + ' 次';
+      const tools = data.recentTools || [];
+      if (tools.length === 0) {
+        toolList.innerHTML = '<div class="timeline-empty">暂无工具调用记录</div>';
+      } else {
+        toolList.innerHTML = tools.slice(0, 5).map(t => {
+          const dotColor = t.status === 'ERROR' ? '#ea4335' : (t.status === 'RUN' ? '#4285f4' : '#34a853');
+          const durStr = t.durationSec !== null ? (t.durationSec + 's · ') : '';
+          return '<div class="tool-item">' +
+            '<span class="tool-left">' +
+              '<span class="tile-dot" style="background:' + dotColor + '"></span>' +
+              '<span class="tool-name">' + escapeHtml(t.label) + '</span>' +
+              '<span class="tool-detail">' + escapeHtml(t.detail) + '</span>' +
+            '</span>' +
+            '<span class="tool-meta">' + durStr + formatHM(t.createdAt) + '</span>' +
+          '</div>';
+        }).join('');
       }
-      valCache.textContent = formatK(cTok);
-      valInput.textContent = formatK(iTok);
-      valOutput.textContent = oTok.toLocaleString();
-
-      turnChip.textContent = (data.userTurns || 0) + ' 轮对话';
-      statAiSteps.textContent = (data.aiSteps || 0) + ' 步';
-      statTools.textContent = (data.toolCalls || 0) + ' 次';
-      statTotalOut.textContent = formatK(data.totalOutputTokens || 0);
 
       sessionChip.textContent = data.id ? ('ID ' + data.id.slice(0, 8)) : '无会话';
-
-      // Compaction history timeline
       const events = data.compactionEvents || [];
       if (events.length === 0) {
         timelineList.innerHTML = '<div class="timeline-empty">暂未发生自动压缩，当前记忆 100% 完整</div>';
       } else {
-        timelineList.innerHTML = events.map(ev =>
+        timelineList.innerHTML = events.slice(0, 3).map(ev =>
           '<div class="timeline-item">' +
-            '<span class="timeline-left"><span class="timeline-badge">#' + ev.index + '</span>Step ' + ev.step + ' · 压缩前 ' + formatK(ev.prevTokens || 0) + '</span>' +
-            '<span class="timeline-right">' + formatTime(ev.createdAt) + '</span>' +
+            '<span class="timeline-left"><span class="timeline-badge">#' + ev.index + '</span>Step ' + ev.step + ' · 压缩前 ' + formatCtxK(ev.prevTokens || 0) + '</span>' +
+            '<span class="timeline-right">' + formatDateTime(ev.createdAt) + '</span>' +
           '</div>'
         ).join('');
       }
 
-      // Guidance banner
       if (compacts >= 3) {
         applyBanner('red', ICON_WARN, '已经历 ' + compacts + ' 次自动压缩，记忆衰减明显，建议开新对话');
       } else if (compacts === 2) {
@@ -1134,7 +1515,7 @@
       } else if (currentScale === '512k' && pct >= 65) {
         applyBanner('amber', ICON_INFO, '已消耗超 65%，接近 512k 压缩区间');
       } else if (currentScale === '1024k' && used >= 450000) {
-        applyBanner('amber', ICON_INFO, '当前已达 ' + formatK(used) + '，客户端约在 512k 触发压缩');
+        applyBanner('amber', ICON_INFO, '当前已达 ' + formatCtxK(used) + '，客户端约在 512k 触发压缩');
       } else if (compacts === 1) {
         applyBanner('blue', ICON_INFO, '已经历 1 次压缩，当前上下文状态良好');
       } else {
@@ -1145,6 +1526,8 @@
 
   modelIcon.innerHTML = GEMINI_SVG;
   statusIcon.innerHTML = ICON_CHECK;
+  requestAnimationFrame(drawVial);
+  requestAnimationFrame(drawPixelPet);
   update();
   setInterval(update, 1500);
 </script>

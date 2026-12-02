@@ -19,10 +19,12 @@ English | [简体中文](#简体中文)
   - **`512k`（默认压缩线）**：精准对应 Antigravity 客户端对 Gemini 4 触发自动压缩的阈值；
   - **`1024k`（原生总上限）**：查看模型完整的 1024k 物理容量占比。
 * **全链路遥测面板**：
-  - **环形进度盘 + 彩虹流光条 + 4 色 Bento 磁贴**（已用上下文、剩余额度、缓存命中率、自动压缩次数）；
-  - **上下文增长轨迹曲线**：SVG 面积折线图实时绘制整场对话 Token 走势，自动标出 `512k` 红线与每次压缩节点；
-  - **本轮构成与会话统计**：拆解缓存复用、新增输入、本轮输出比例，统计对话轮次、AI 响应步数、工具调用次数与累计输出；
-  - **压缩记录时间线与健康建议**：记录每次压缩发生的时间、步数与压缩前峰值。
+  - **512K 物理晃动液位瓶（Shallow-Water Vial）**：60fps 实时水波晃动、气泡上浮与 `512k` 警戒线；
+  - **像素风反重力小宠物（Pixel Agy）**：复古像素风桌宠，在面板内自由巡逻、失重悬浮、眨眼跳跃，点击可互动冒泡，状态随上下文百分比和工作状态联动；
+  - **近期用量与额度统计**：自动汇总近 5 小时、今日、近 7 天跨所有本地对话的净消耗 Tokens、轮次与会话数；
+  - **当前对话标题 & 响应耗时统计**：读取当前会话真实标题，统计平均响应与上轮耗时；
+  - **工具调用实时流**：实时显示最近执行的命令、读写文件、检索等工具调用及耗时；
+  - **上下文增长轨迹曲线 & 压缩记录时间线**：SVG 面积折线图实时绘制 Token 走势，标出 `512k` 压缩线与每次压缩节点。
 * **100% 本地安全**：仅只读读取本地已生成的日志文件，**不发任何外部网络请求、不修改任何系统代理或环境变量**，彻底杜绝地区限制（Region Not Supported）风险。
 
 ---
@@ -87,7 +89,8 @@ Antigravity Context Viewer is a lightweight sidecar extension designed specifica
 
 ### ✨ Key Features
 - **Dual Context Scales (`512k` / `1024k`)**: Defaults to the `512k` client auto-compaction threshold for Gemini 4 models, with one-click toggle to `1024k` native capacity.
-- **Full-Height Google Aurora Bento Dashboard**: Material Design 3 inspired layout featuring radial donut gauge, animated rainbow progress bar, live SVG token trajectory chart with compaction markers, token composition breakdown, and compaction timeline.
+- **512K Shallow-Water Vial & Pixel Mascot**: Physics-driven sloshing liquid context gauge paired with an interactive retro pixel mascot (`Pixel Agy`) that patrols, hovers, hops, and reacts to your context usage.
+- **Full-Height Google Aurora Bento Dashboard**: Includes conversation title & response latency stats, 5h / Today / 7d local quota tracking, live SVG token trajectory chart, recent tool call timeline, and compaction history.
 - **Compaction Count & Memory Health**: Tracks how many times the conversation has been compacted since inception, advising when it's best to wrap up tasks or spawn a fresh conversation.
 - **Sidecar Integration**: Runs natively in Antigravity's Auxiliary Pane via the `Extensions >` menu.
 - **Dynamic Multi-Session Tracking**: Automatically switches context stats as you navigate between conversations.
