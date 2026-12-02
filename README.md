@@ -1,6 +1,6 @@
-# Antigravity Context Viewer (会话上下文监控扩展)
+# Antigravity Context Viewer (会话上下文与全链路遥测面板)
 
-> 🛰️ 一款专为 Google Antigravity 2.0 桌面客户端打造的实时会话上下文与 Token 用量监控扩展。纯本地只读运行，零网络依赖，绝对不影响地区限制。
+> 🛰️ 一款专为 **Google Antigravity 2.0** 桌面客户端打造的实时会话上下文、物理液位瓶、像素小宠物与全链路遥测扩展。100% 纯本地只读运行，零网络依赖、零客户端注入、绝对不影响地区限制。
 
 English | [简体中文](#简体中文)
 
@@ -8,60 +8,49 @@ English | [简体中文](#简体中文)
 
 ## 简体中文
 
-### 🌟 痛点与背景
-在日常使用 Antigravity 进行长对话或复杂开发时，客户端默认没有直接显示“当前会话消耗了多少上下文 Token / 占模型窗口的百分比”。用户常常不知道当前上下文是否即将耗尽，或者何时该使用 `/compact` 压缩。
+### 📸 实机效果预览
 
-更关键的是：在 Gemini 4 系列中，虽然模型原生容量为 **1024k（1M）**，但 **Antigravity 桌面客户端实测会在约 512k 处自动触发上下文压缩（Compaction）**。
-
-**Antigravity Context Viewer** 完美解决了这些痛点：
-* **实时常驻**：直接集成在 Antigravity 2.0 右侧边栏（`Extensions >` 菜单），采用 Google 四色极光 Bento 仪表盘铺满整块侧栏，左边聊天、右边实时刷新。
-* **极简双尺度切换**：
-  - **`512k`（默认压缩线）**：精准对应 Antigravity 客户端对 Gemini 4 触发自动压缩的阈值；
-  - **`1024k`（原生总上限）**：查看模型完整的 1024k 物理容量占比。
-* **全链路遥测面板**：
-  - **512K 物理晃动液位瓶（Shallow-Water Vial）**：60fps 实时水波晃动、气泡上浮与 `512k` 警戒线；
-  - **像素风反重力小宠物（Pixel Agy）**：复古像素风桌宠，在面板内自由巡逻、失重悬浮、眨眼跳跃，点击可互动冒泡，状态随上下文百分比和工作状态联动；
-  - **近期用量与额度统计**：自动汇总近 5 小时、今日、近 7 天跨所有本地对话的净消耗 Tokens、轮次与会话数；
-  - **当前对话标题 & 响应耗时统计**：读取当前会话真实标题，统计平均响应与上轮耗时；
-  - **工具调用实时流**：实时显示最近执行的命令、读写文件、检索等工具调用及耗时；
-  - **上下文增长轨迹曲线 & 压缩记录时间线**：SVG 面积折线图实时绘制 Token 走势，标出 `512k` 压缩线与每次压缩节点。
-* **100% 本地安全**：仅只读读取本地已生成的日志文件，**不发任何外部网络请求、不修改任何系统代理或环境变量**，彻底杜绝地区限制（Region Not Supported）风险。
+<p align="center">
+  <img src="assets/preview.png" width="380" alt="Antigravity Context Viewer 实机效果预览" />
+</p>
 
 ---
 
-### 📸 功能预览
+### 🌟 痛点与背景
+在日常使用 Antigravity 进行长对话或复杂开发时，客户端默认没有直接显示当前会话消耗了多少上下文 Token、距离自动压缩还有多远，以及近期本地累计用量情况。
 
-```
-┌──────────────────────────────────────────────┐
-│  ✦ Gemini ●                   [ 512k | 1024k ] │
-├──────────────────────────────────────────────┤
-│  216.9k / 512k                       (42.4%) │
-│  [████████████████░░░░░░░░░░░░░░░░░░░░░░░░░] │
-│  [ 已用 216,969 ]  [ 剩余 295,031 ]          │
-│  [ 缓存命中 85% ]  [ 自动压缩 1 次 ]         │
-├──────────────────────────────────────────────┤
-│  📈 上下文增长轨迹            速率 +2.8k/步   │
-│  ╭──────────────────────────╮                │
-│  │    ╱╲       ╱            │                │
-│  │  ╱   ╲____╱              │ (含512k红线)   │
-│  ╰──────────────────────────╯                │
-├──────────────────────────────────────────────┤
-│  📊 本轮构成与会话统计            23 轮对话   │
-│  [████████████缓存████████|██输入██|█输出]    │
-│  AI 步数 270    工具调用 258    累计输出 84k │
-├──────────────────────────────────────────────┤
-│  🕒 压缩记录与状态建议                        │
-│  #1 Step 312 · 压缩前 255.5k     11-11 20:57 │
-│  ℹ 已经历 1 次压缩，当前上下文状态良好       │
-└──────────────────────────────────────────────┘
-```
+以 **Gemini 4 Hydrogen** 为例：虽然模型原生支持 **1024k（1M）** 上下文，但 **Antigravity 桌面客户端实测会在约 512k 处自动触发上下文压缩（Compaction）**。一旦频繁压缩（通常超过 2~3 次），早期细节会逐渐失真。
+
+**Antigravity Context Viewer** 通过官方原生的 Sidecar 面板完美解决了这些痛点：
+
+* **🎨 Google 四色极光 Bento 仪表盘**：直接常驻在 Antigravity 2.0 右侧边栏（`Extensions > 会话上下文查看器`），铺满整块垂直侧栏，每 `1s` 自动无感刷新。
+* **⚖️ 极简双尺度切换（`512k` / `1024k`）**：
+  * **`512k`（默认压缩线）**：精准对应 Antigravity 客户端对 Gemini 4 触发自动压缩的阈值；
+  * **`1024k`（原生总上限）**：查看模型完整的 1024k 物理容量占比（液位瓶与折线图内同步标出 `512k` 红色警戒线）。
+* **🧪 512K 物理晃动玻璃液位瓶（Shallow-Water Vial）**：
+  * 60fps 实时双层水波晃动与气泡上浮物理模拟；
+  * 液面随用量平滑升降，色系从极光蓝紫绿渐变到警示琥珀与赤红；鼠标划过或点击瓶身时水面还会实时晃动。
+* **👾 像素风互动小宠物（Pixel Agy）**：
+  * 复古像素精灵陪伴在核心监控区，头部星芒与状态随上下文余量联动（超 85% 变红并冒出像素汗滴）；
+  * **智能工作同步**：当你发消息或 AI 正在思考/调用工具干活时，它会自动**慢步巡逻**；AI 一旦回复完成，它会**立刻原地停下**；
+  * **点击互动**：在它停下时点击它，会触发**起跳 + 星光粒子 + 实时数据气泡**，落地后慢步散步 **3 秒**再自动停下。
+* **📊 全链路遥测与统计**：
+  * **四色 Bento 磁贴**：实时展示`已用上下文`（含会话峰值）、`剩余额度`（含按近期增速估算的剩余可运行步数）、`缓存命中率`、`自动压缩次数`；
+  * **当前对话标题 & 响应耗时**：自动读取当前会话标题，并统计`平均响应耗时`与`上轮耗时`；
+  * **近期用量与额度统计**：本地扫描汇总 **近 5 小时 / 今日累计 / 近 7 天** 跨所有对话的净消耗 Tokens、轮次与活跃会话数；
+  * **上下文增长轨迹曲线**：SVG 面积折线图实时绘制整场对话 Token 走势、增速（`+X.Xk/步`）、`512k` 红线与每次压缩节点；
+  * **工具调用实时流 & 压缩时间线**：实时列出最近 5 次工具调用状态、详情与耗时，并记录历次自动压缩的时间与压缩前峰值。
+* **🔒 100% 本地安全**：只读解析本地 `~/.gemini/antigravity/` 下的对话日志与标题文件，**不注入客户端进程、不发任何外部网络请求、不修改任何系统代理或环境变量**，彻底杜绝地区限制与封号风险。
 
 ---
 
 ### 🚀 一键安装
 
 #### 方式一：Windows 用户（最简单）
-1. 下载或克隆本项目。
+1. 下载或克隆本仓库：
+   ```bash
+   git clone https://github.com/ttt-jjj-zzz/antigravity-context-viewer.git
+   ```
 2. 双击运行目录下的 **`install.bat`**。
 3. 重启 Antigravity 客户端即可！
 
@@ -78,23 +67,27 @@ English | [简体中文](#简体中文)
    ```markdown
    [打开上下文查看器](sidecar://context-viewer/viewer/)
    ```
-4. 它会常驻在右侧面板，每 1.5 秒自动同步最新的上下文占用。
+4. 它会常驻在右侧面板，每 `1` 秒自动同步最新的上下文占用与遥测数据。
 
 ---
 
 ## English
 
 ### 🌟 Overview
-Antigravity Context Viewer is a lightweight sidecar extension designed specifically for the **Google Antigravity 2.0** desktop app. It displays real-time token consumption, compaction count, and a visual progress bar.
+**Antigravity Context Viewer** is a zero-injection, strictly local Sidecar dashboard extension for the **Google Antigravity 2.0** desktop app. Inspired by Material Design 3 and Google's signature four-color aurora aesthetic, it transforms the right-hand auxiliary pane into a full-height real-time telemetry cockpit.
 
 ### ✨ Key Features
-- **Dual Context Scales (`512k` / `1024k`)**: Defaults to the `512k` client auto-compaction threshold for Gemini 4 models, with one-click toggle to `1024k` native capacity.
-- **512K Shallow-Water Vial & Pixel Mascot**: Physics-driven sloshing liquid context gauge paired with an interactive retro pixel mascot (`Pixel Agy`) that patrols, hovers, hops, and reacts to your context usage.
-- **Full-Height Google Aurora Bento Dashboard**: Includes conversation title & response latency stats, 5h / Today / 7d local quota tracking, live SVG token trajectory chart, recent tool call timeline, and compaction history.
-- **Compaction Count & Memory Health**: Tracks how many times the conversation has been compacted since inception, advising when it's best to wrap up tasks or spawn a fresh conversation.
-- **Sidecar Integration**: Runs natively in Antigravity's Auxiliary Pane via the `Extensions >` menu.
-- **Dynamic Multi-Session Tracking**: Automatically switches context stats as you navigate between conversations.
-- **Strictly Local & Zero Network Overhead**: Reads local disk logs (`~/.gemini/antigravity/brain/`) only. Zero external requests, zero proxy interference — completely immune to geo-restrictions.
+- **Dual Context Scales (`512k` / `1024k`)**: Defaults to the `512k` client auto-compaction threshold observed on Gemini 4 models, with a one-click toggle to `1024k` native capacity (with a `512k` reference meniscus/line).
+- **512K Shallow-Water Vial**: Real-time 60fps sloshing liquid glass gauge with rising bubbles and mouse-reactive wave physics.
+- **Interactive Retro Pixel Mascot (`Pixel Agy`)**: Walks slowly across the runway while the agent is actively working (`USER_INPUT` / tool execution), stops immediately when the response finishes, and jumps with star particles & live stats speech bubbles when clicked (followed by a 3-second stroll).
+- **Rich Local Telemetry**:
+  - **Conversation Title & Latency**: Displays the real session title alongside average and last-turn response times.
+  - **5h / Today / 7d Quota Tracking**: Aggregates net tokens, user turns, and active sessions locally across all conversations.
+  - **Live Trajectory Sparkline & Tool Timeline**: Plots token growth with compaction markers and lists recent tool calls with execution status and duration.
+- **Strictly Local & Zero Network Overhead**: Reads local disk logs (`~/.gemini/antigravity/brain/`) and annotations only. No CDP injection, no external requests, no proxy tampering — completely safe and immune to geo-restrictions.
+
+### 🚀 Quick Start
+Run `install.bat` on Windows (or `install.ps1`), restart Antigravity, and open **`Extensions > 会话上下文查看器`**.
 
 ---
 
