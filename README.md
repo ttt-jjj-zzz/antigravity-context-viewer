@@ -39,7 +39,9 @@ English | [简体中文](#简体中文)
 
 **Antigravity Context Viewer** 通过官方原生的 Sidecar 面板完美解决了这些痛点：
 
-* **🎨 Google 四色极光 Bento 仪表盘**：直接常驻在 Antigravity 2.0 右侧边栏（`Extensions > 会话上下文查看器`），铺满整块垂直侧栏，每 `1s` 自动无感刷新。
+* **🎨 双品牌自适应 UI 主题（Google Aurora ⇄ Claude Editorial）**：
+  * 使用 **Gemini** 系列时：自动呈现 **Google 四色极光 Bento 主题**（浅蓝瓷白画布、四色极光顶条、蓝紫绿液位瓶与折线图）；
+  * 使用 **Claude** 系列时：自动切换为 **Anthropic / Claude 官方暖羊皮纸与赤陶橙风格**（暖米白 `#F5F2EB` / 暖炭黑 `#1E1D1B` 画布、赤陶橙渐变顶条与激活胶囊、衬线大号数字、赤陶琥珀液位瓶、鼠尾草绿与蜂蜜金磁贴）。
 * **⚖️ 极简双尺度切换（`512k` / `1024k`）**：
   * **`512k`（默认压缩线）**：精准对应 Antigravity 客户端对 Gemini 4 触发自动压缩的阈值；
   * **`1024k`（原生总上限）**：查看模型完整的 1024k 物理容量占比（液位瓶与折线图内同步标出 `512k` 红色警戒线）。
@@ -95,6 +97,7 @@ English | [简体中文](#简体中文)
 ### ✨ Key Features
 - **Dual Context Scales (`512k` / `1024k`)**: Defaults to the `512k` client auto-compaction threshold observed on Gemini 4 models, with a one-click toggle to `1024k` native capacity (with a `512k` reference meniscus/line).
 - **512K Shallow-Water Vial**: Real-time 60fps sloshing liquid glass gauge with rising bubbles and mouse-reactive wave physics.
+- **Dual-Brand Adaptive UI (Google Aurora ⇄ Claude Editorial)**: Automatically adapts the entire dashboard theme to match the active model family — Google's four-color aurora aesthetic for Gemini models, and Anthropic's signature warm parchment/charcoal & terracotta serif aesthetic for Claude models.
 - **5-Model Auto-Detection & Exclusive Pixel Mascots**: Automatically detects the exact active model (`Gemini 4 Hydrogen / Neon / Carbon`, `Claude Sonnet 5.5 / Opus 5.5`), updates the top badge, and switches to its dedicated pixel mascot (featuring 3-tier Gemini evolution and official/crowned Claude Clawd). Walks slowly while the agent is working, stops immediately once finished, and jumps + strolls for 3s when clicked.
 - **Rich Local Telemetry**:
   - **Conversation Title & Latency**: Displays the real session title alongside average and last-turn response times.
