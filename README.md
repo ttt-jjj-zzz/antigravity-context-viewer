@@ -14,6 +14,22 @@ English | [简体中文](#简体中文)
   <img src="assets/preview.png" width="380" alt="Antigravity Context Viewer 实机效果预览" />
 </p>
 
+### 👾 5 款模型专属像素宠物（自动识别切换）
+
+插件会自动识别当前会话正在使用的精确模型，左上角徽章与像素宠物会同步切换变身（模型越强，宠物形态越精美）：
+
+<p align="center">
+  <img src="assets/pets-preview.png" width="720" alt="5 款模型专属像素宠物预览" />
+</p>
+
+| 识别模型 | 专属像素宠物 | 视觉特色 |
+| :--- | :--- | :--- |
+| **Gemini 4 Hydrogen** | 蓝紫小星灵（Lv.1） | 14×14 轻快基础形态 + 浮空黄星 |
+| **Gemini 4 Neon** | 幻彩极光星兔（Lv.2） | 16×16 极光紫身体 + 樱花粉/天青双色耳尖 + 流动星光粒子 |
+| **Gemini 4 Carbon** | 白金天使星灵（Lv.3 旗舰） | 18×18 纯白蓝钻天使晶翼 + 黄金星环 + 常驻星尘光环 |
+| **Claude Sonnet 5.5** | 官方经典 Clawd | 16×16 还原 Claude 官方暖珊瑚橙方块小怪 |
+| **Claude Opus 5.5** | 黄金王冠 Clawd（旗舰） | 18×18 官方 Clawd 加冕镶红宝石黄金王冠 + 尊贵金辉 |
+
 ---
 
 ### 🌟 痛点与背景
@@ -30,10 +46,10 @@ English | [简体中文](#简体中文)
 * **🧪 512K 物理晃动玻璃液位瓶（Shallow-Water Vial）**：
   * 60fps 实时双层水波晃动与气泡上浮物理模拟；
   * 液面随用量平滑升降，色系从极光蓝紫绿渐变到警示琥珀与赤红；鼠标划过或点击瓶身时水面还会实时晃动。
-* **👾 像素风互动小宠物（Pixel Agy）**：
-  * 复古像素精灵陪伴在核心监控区，头部星芒与状态随上下文余量联动（超 85% 变红并冒出像素汗滴）；
+* **👾 5 款模型自动识别 & 专属互动像素宠物**：
+  * 自动检测当前对话实际使用的模型（**Gemini 4 Hydrogen / Neon / Carbon** 与 **Claude Sonnet 5.5 / Opus 5.5**），实时更新左上角模型标识，并自动切换对应的专属像素小宠物（切模型时还会绽放变身星光粒子）；
   * **智能工作同步**：当你发消息或 AI 正在思考/调用工具干活时，它会自动**慢步巡逻**；AI 一旦回复完成，它会**立刻原地停下**；
-  * **点击互动**：在它停下时点击它，会触发**起跳 + 星光粒子 + 实时数据气泡**，落地后慢步散步 **3 秒**再自动停下。
+  * **点击互动**：在它停下时点击它，会触发**起跳 + 专属星光粒子 + 实时数据气泡**，落地后慢步散步 **3 秒**再自动停下。
 * **📊 全链路遥测与统计**：
   * **四色 Bento 磁贴**：实时展示`已用上下文`（含会话峰值）、`剩余额度`（含按近期增速估算的剩余可运行步数）、`缓存命中率`、`自动压缩次数`；
   * **当前对话标题 & 响应耗时**：自动读取当前会话标题，并统计`平均响应耗时`与`上轮耗时`；
@@ -79,7 +95,7 @@ English | [简体中文](#简体中文)
 ### ✨ Key Features
 - **Dual Context Scales (`512k` / `1024k`)**: Defaults to the `512k` client auto-compaction threshold observed on Gemini 4 models, with a one-click toggle to `1024k` native capacity (with a `512k` reference meniscus/line).
 - **512K Shallow-Water Vial**: Real-time 60fps sloshing liquid glass gauge with rising bubbles and mouse-reactive wave physics.
-- **Interactive Retro Pixel Mascot (`Pixel Agy`)**: Walks slowly across the runway while the agent is actively working (`USER_INPUT` / tool execution), stops immediately when the response finishes, and jumps with star particles & live stats speech bubbles when clicked (followed by a 3-second stroll).
+- **5-Model Auto-Detection & Exclusive Pixel Mascots**: Automatically detects the exact active model (`Gemini 4 Hydrogen / Neon / Carbon`, `Claude Sonnet 5.5 / Opus 5.5`), updates the top badge, and switches to its dedicated pixel mascot (featuring 3-tier Gemini evolution and official/crowned Claude Clawd). Walks slowly while the agent is working, stops immediately once finished, and jumps + strolls for 3s when clicked.
 - **Rich Local Telemetry**:
   - **Conversation Title & Latency**: Displays the real session title alongside average and last-turn response times.
   - **5h / Today / 7d Quota Tracking**: Aggregates net tokens, user turns, and active sessions locally across all conversations.

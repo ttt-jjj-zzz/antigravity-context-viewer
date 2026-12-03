@@ -159,11 +159,23 @@
   }
 
   .model-name {
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 700;
     background: linear-gradient(90deg, #1a73e8, #8e54e9, #d96570);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+    white-space: nowrap;
+  }
+
+  .model-name.claude-text {
+    background: linear-gradient(90deg, #d97757, #ea580c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .model-badge.claude-badge {
+    background: linear-gradient(135deg, rgba(217, 119, 87, 0.15), rgba(250, 204, 21, 0.10));
+    border-color: rgba(217, 119, 87, 0.30);
   }
 
   .live-dot {
@@ -302,7 +314,7 @@
   /* Pixel Mascot Stage (Obsidian Prism Pixel Style) */
   .pet-stage {
     position: relative;
-    height: 64px;
+    height: 72px;
     border-radius: 14px;
     background: var(--surface-soft);
     border: 1px solid var(--card-border);
@@ -665,9 +677,9 @@
     <div class="google-strip"></div>
     <div class="card-pad">
       <div class="header-row">
-        <div class="model-badge">
+        <div class="model-badge" id="modelBadge">
           <div id="modelIcon"></div>
-          <span class="model-name">Gemini</span>
+          <span class="model-name" id="modelLabel">Gemini</span>
           <span class="live-dot" title="实时监控中"></span>
         </div>
         <div class="segmented-group" role="tablist" aria-label="上下文刻度">
@@ -825,6 +837,7 @@
 
 <script>
   const GEMINI_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none"><defs><linearGradient id="gGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#4285F4"/><stop offset="45%" stop-color="#9B72CB"/><stop offset="75%" stop-color="#D96570"/><stop offset="100%" stop-color="#FBBC05"/></linearGradient></defs><path d="M12 1.5C12.4 7.2 16.8 11.6 22.5 12C16.8 12.4 12.4 16.8 12 22.5C11.6 16.8 7.2 12.4 1.5 12C7.2 11.6 11.6 7.2 12 1.5Z" fill="url(#gGrad)"/></svg>';
+  const CLAUDE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none"><path d="M12 2.5L14.2 8.8L20.5 6.8L16.3 12L20.5 17.2L14.2 15.2L12 21.5L9.8 15.2L3.5 17.2L7.7 12L3.5 6.8L9.8 8.8L12 2.5Z" fill="#D97757"/></svg>';
   const ICON_CHECK = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>';
   const ICON_INFO = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>';
   const ICON_WARN = '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
@@ -865,7 +878,7 @@
   const urlParams = new URLSearchParams(window.location.search);
   const convId = urlParams.get('conversationId') || 'auto';
   let currentScale = '512k';
-  let latestState = { pct: 0, usedTokens: 0, remainingTokens: 512000, compacts: 0, isWorking: false, toolCalls: 0, cacheHitRate: 0 };
+  let latestState = { pct: 0, usedTokens: 0, remainingTokens: 512000, compacts: 0, isWorking: false, toolCalls: 0, cacheHitRate: 0, modelKey: 'hydrogen', modelName: 'Gemini 4 Hydrogen', modelFamily: 'gemini' };
 
   // =========================================================
   // 1. 512K Shallow-Water Vial Physics Simulation
@@ -985,84 +998,438 @@
   const pCtx = petCanvas.getContext('2d');
 
   const PAL = {
-    K: '#1e2436',
-    B: '#4285f4',
-    L: '#8ab4f8',
-    P: '#9b72cb',
+    K: '#222a4a',
+    N: '#2563eb',
     W: '#ffffff',
+    // Hydrogen
+    B: '#4285f4',
+    L: '#93c5fd',
+    P: '#9b72cb',
     Y: '#fbbc05',
-    R: '#ea4335',
-    G: '#34a853',
-    C: '#38bdf8'
+    R: '#f472b6',
+    // Neon
+    C: '#38bdf8',
+    Q: '#a5f3fc',
+    V: '#8b5cf6',
+    A: '#c4b5fd',
+    M: '#f472b6',
+    F: '#fdbadb',
+    // Carbon
+    E: '#f8fbff',
+    S: '#bfdbfe',
+    D: '#60a5fa',
+    G: '#facc15',
+    H: '#fef08a',
+    // Claude Official Clawd
+    O: '#d97757',
+    X: '#ec987a',
+    Z: '#b85a3c',
+    J: '#ef4444',
+    k: '#1c1e26'
   };
 
-  const SPRITE_IDLE = [
-    '......YY......',
-    '.....YWWY.....',
-    '..............',
-    '...KK....KK...',
-    '..KBLK..KLBK..',
-    '..KBBBBBBBBK..',
-    '.KBLBBBBBBBPK.',
-    '.KBBWKBBWKBBK.',
-    '.KBBKKBBKKBBK.',
-    '.KBRBPBBPBRBK.',
-    '..KBPPPPPPBK..',
-    '...KKKKKKKK...',
-    '...KK....KK...',
-    '..............'
-  ];
+  const PETS = {
+    hydrogen: {
+      px: 3,
+      ambient: false,
+      colors: ['#4285f4', '#9b72cb', '#fbbc05', '#34a853'],
+      idle: [
+        '......YY......',
+        '.....YWWY.....',
+        '......YY......',
+        '...KK....KK...',
+        '..KBLK..KLBK..',
+        '..KBBBBBBBBK..',
+        '.KBLBBBBBBLBK.',
+        '.KBBWKBBWKBBK.',
+        '.KBBKKBBKKBBK.',
+        '.KBRBPBBPBRBK.',
+        '..KBPPPPPPBK..',
+        '...KKKKKKKK...',
+        '...KK....KK...',
+        '..............'
+      ],
+      walk2: [
+        '......YY......',
+        '.....YWWY.....',
+        '......YY......',
+        '...KK....KK...',
+        '..KBLK..KLBK..',
+        '..KBBBBBBBBK..',
+        '.KBLBBBBBBLBK.',
+        '.KBBWKBBWKBBK.',
+        '.KBBKKBBKKBBK.',
+        '.KBRBPBBPBRBK.',
+        '..KBPPPPPPBK..',
+        '...KKKKKKKK...',
+        '..KK......KK..',
+        '..............'
+      ],
+      blink: [
+        '......YY......',
+        '.....YWWY.....',
+        '......YY......',
+        '...KK....KK...',
+        '..KBLK..KLBK..',
+        '..KBBBBBBBBK..',
+        '.KBLBBBBBBLBK.',
+        '.KBBBBBBBBBBK.',
+        '.KBBKKBBKKBBK.',
+        '.KBRBPBBPBRBK.',
+        '..KBPPPPPPBK..',
+        '...KKKKKKKK...',
+        '...KK....KK...',
+        '..............'
+      ],
+      hop: [
+        '.....YWWY.....',
+        '......YY......',
+        '...KK....KK...',
+        '..KBLK..KLBK..',
+        '..KBBBBBBBBK..',
+        '.KBLBBBBBBLBK.',
+        '.KBBWKBBWKBBK.',
+        '.KBBKKBBKKBBK.',
+        '.KBRBPBBPBRBK.',
+        '..KBPPPPPPBK..',
+        '...KKKKKKKK...',
+        '....KK..KK....',
+        '..............',
+        '..............'
+      ]
+    },
+    neon: {
+      px: 3,
+      ambient: true,
+      ambientColors: ['#38bdf8', '#f472b6', '#c4b5fd'],
+      colors: ['#38bdf8', '#f472b6', '#8b5cf6', '#ffffff'],
+      idle: [
+        '.......CC.......',
+        '..KK..CWWC..KK..',
+        '.KMFK..MM..KQCK.',
+        '.KMKK......KKCK.',
+        '..KAVKKKKKKVAK..',
+        '..KAAVVVVVVAAK..',
+        '.KAVVVVVVVVVVAK.',
+        '.KAVWKVVVVWKAVK.',
+        '.KAVKKVVVVKKAVK.',
+        '.KAMVVVVVVVVMAK.',
+        '..KAVAAAAAAVAK..',
+        '..KVVMMCCMMVVK..',
+        '...KKKKKKKKKK...',
+        '....KK....KK....',
+        '................',
+        '................'
+      ],
+      walk2: [
+        '.......MM.......',
+        '..KK..MWWM..KK..',
+        '.KMFK..CC..KQCK.',
+        '.KMKK......KKCK.',
+        '..KAVKKKKKKVAK..',
+        '..KAAVVVVVVAAK..',
+        '.KAVVVVVVVVVVAK.',
+        '.KAVWKVVVVWKAVK.',
+        '.KAVKKVVVVKKAVK.',
+        '.KAMVVVVVVVVMAK.',
+        '..KAVAAAAAAVAK..',
+        '..KVVMMCCMMVVK..',
+        '...KKKKKKKKKK...',
+        '...KK......KK...',
+        '................',
+        '................'
+      ],
+      blink: [
+        '.......CC.......',
+        '..KK..CWWC..KK..',
+        '.KMFK..MM..KQCK.',
+        '.KMKK......KKCK.',
+        '..KAVKKKKKKVAK..',
+        '..KAAVVVVVVAAK..',
+        '.KAVVVVVVVVVVAK.',
+        '.KAVVVVVVVVVVAK.',
+        '.KAVKKVVVVKKAVK.',
+        '.KAMVVVVVVVVMAK.',
+        '..KAVAAAAAAVAK..',
+        '..KVVMMCCMMVVK..',
+        '...KKKKKKKKKK...',
+        '....KK....KK....',
+        '................',
+        '................'
+      ],
+      hop: [
+        '..KK..CWWC..KK..',
+        '.KMFK..CC..KQCK.',
+        '.KMKK......KKCK.',
+        '..KAVKKKKKKVAK..',
+        '..KAAVVVVVVAAK..',
+        '.KAVVVVVVVVVVAK.',
+        '.KAVWKVVVVWKAVK.',
+        '.KAVKKVVVVKKAVK.',
+        '.KAMVVVVVVVVMAK.',
+        '..KAVAAAAAAVAK..',
+        '..KVVMMCCMMVVK..',
+        '...KKKKKKKKKK...',
+        '.....KK..KK.....',
+        '................',
+        '................',
+        '................'
+      ]
+    },
+    carbon: {
+      px: 3,
+      ambient: true,
+      ambientColors: ['#60a5fa', '#facc15', '#bfdbfe', '#ffffff'],
+      colors: ['#38bdf8', '#facc15', '#60a5fa', '#ffffff'],
+      idle: [
+        '........GG........',
+        '.......GWWG.......',
+        '.....GGCCCCGG.....',
+        '....KK..GG..KK....',
+        '...KSEK.DD.KESK...',
+        '.NNKSEEEEEEEESKNN.',
+        'NDSKEEEEEEEEEEKSDN',
+        'NWSKEEWKEEWKEEKSWN',
+        'NDSKEEKKEEKKEEKSDN',
+        '.NNKEREEEEEEREKNN.',
+        '..NKSSGDDDDGSSKN..',
+        '...KKSSDDDDSSKK...',
+        '....KSSSEESSSK....',
+        '.....KKKKKKKK.....',
+        '.....KK....KK.....',
+        '..................',
+        '..................',
+        '..................'
+      ],
+      walk2: [
+        '........HH........',
+        '.......GWWG.......',
+        '.....GGCCCCGG.....',
+        '....KK..GG..KK....',
+        '.NNKSEK.DD.KESKNN.',
+        'NDSKSEEEEEEEESKSDN',
+        'NWSKEEEEEEEEEEKSWN',
+        '.NNKEEWKEEWKEEKNN.',
+        '..NKEEKKEEKKEEKN..',
+        '...KEREEEEEEREK...',
+        '...KSSGDDDDGSSK...',
+        '...KKSSDDDDSSKK...',
+        '....KSSSEESSSK....',
+        '.....KKKKKKKK.....',
+        '....KK......KK....',
+        '..................',
+        '..................',
+        '..................'
+      ],
+      blink: [
+        '........GG........',
+        '.......GWWG.......',
+        '.....GGCCCCGG.....',
+        '....KK..GG..KK....',
+        '...KSEK.DD.KESK...',
+        '.NNKSEEEEEEEESKNN.',
+        'NDSKEEEEEEEEEEKSDN',
+        'NWSKEEEEEEEEEEKSWN',
+        'NDSKEEKKEEKKEEKSDN',
+        '.NNKEREEEEEEREKNN.',
+        '..NKSSGDDDDGSSKN..',
+        '...KKSSDDDDSSKK...',
+        '....KSSSEESSSK....',
+        '.....KKKKKKKK.....',
+        '.....KK....KK.....',
+        '..................',
+        '..................',
+        '..................'
+      ],
+      hop: [
+        '.......GWWG.......',
+        '.....GGCCCCGG.....',
+        '....KK..GG..KK....',
+        '.NNKSEK.DD.KESKNN.',
+        'NDSKSEEEEEEEESKSDN',
+        'NWSKEEEEEEEEEEKSWN',
+        'NDSKEEWKEEWKEEKSDN',
+        '.NNKEEKKEEKKEEKNN.',
+        '...KEREEEEEEREK...',
+        '...KSSGDDDDGSSK...',
+        '...KKSSDDDDSSKK...',
+        '....KSSSEESSSK....',
+        '.....KKKKKKKK.....',
+        '......KK..KK......',
+        '..................',
+        '..................',
+        '..................',
+        '..................'
+      ]
+    },
+    sonnet: {
+      px: 3,
+      ambient: false,
+      colors: ['#d97757', '#ec987a', '#facc15', '#ffffff'],
+      idle: [
+        '................',
+        '................',
+        '................',
+        '................',
+        '...XXXXXXXXXX...',
+        '..XOOOOOOOOOOX..',
+        '..XOOOOOOOOOOX..',
+        'XXOOkkOOOOkkOOXX',
+        'OOOOkkOOOOkkOOOO',
+        'OOOOOOOOOOOOOOOO',
+        '..OOOOOOOOOOOO..',
+        '..OZZZZZZZZZZO..',
+        '..ZZ.ZZ..ZZ.ZZ..',
+        '..ZZ.ZZ..ZZ.ZZ..',
+        '................',
+        '................'
+      ],
+      walk2: [
+        '................',
+        '................',
+        '................',
+        '................',
+        '...XXXXXXXXXX...',
+        '..XOOOOOOOOOOX..',
+        '..XOOOOOOOOOOX..',
+        'XXOOkkOOOOkkOOXX',
+        'OOOOkkOOOOkkOOOO',
+        'OOOOOOOOOOOOOOOO',
+        '..OOOOOOOOOOOO..',
+        '..OZZZZZZZZZZO..',
+        '.ZZ..ZZ..ZZ..ZZ.',
+        '.ZZ...Z..Z...ZZ.',
+        '................',
+        '................'
+      ],
+      blink: [
+        '................',
+        '................',
+        '................',
+        '................',
+        '...XXXXXXXXXX...',
+        '..XOOOOOOOOOOX..',
+        '..XOOOOOOOOOOX..',
+        'XXOOOOOOOOOOOOXX',
+        'OOOOkkOOOOkkOOOO',
+        'OOOOOOOOOOOOOOOO',
+        '..OOOOOOOOOOOO..',
+        '..OZZZZZZZZZZO..',
+        '..ZZ.ZZ..ZZ.ZZ..',
+        '..ZZ.ZZ..ZZ.ZZ..',
+        '................',
+        '................'
+      ],
+      hop: [
+        '................',
+        '................',
+        '...XXXXXXXXXX...',
+        '..XOOOOOOOOOOX..',
+        '..XOOOOOOOOOOX..',
+        'XXOOkkOOOOkkOOXX',
+        'OOOOkkOOOOkkOOOO',
+        'OOOOOOOOOOOOOOOO',
+        '..OOOOOOOOOOOO..',
+        '..OZZZZZZZZZZO..',
+        '...ZZ.ZZ.ZZ.ZZ..',
+        '................',
+        '................',
+        '................',
+        '................',
+        '................'
+      ]
+    },
+    opus: {
+      px: 3,
+      ambient: true,
+      ambientColors: ['#facc15', '#fef08a', '#ec987a'],
+      colors: ['#facc15', '#ef4444', '#d97757', '#fef08a'],
+      idle: [
+        '....H...HH...H....',
+        '....HG.HGGH.GH....',
+        '....GGJGGGGJGG....',
+        '....GGGGGGGGGG....',
+        '....XXXXXXXXXX....',
+        '...XOOOOOOOOOOX...',
+        '...XOOOOOOOOOOX...',
+        '.XXOOkkOOOOkkOOXX.',
+        '.OOOOkkOOOOkkOOOO.',
+        '.OOOOOOOOOOOOOOOO.',
+        '...OOOOOOOOOOOO...',
+        '...OZZZZZZZZZZO...',
+        '...ZZ.ZZ..ZZ.ZZ...',
+        '...ZZ.ZZ..ZZ.ZZ...',
+        '..................',
+        '..................',
+        '..................',
+        '..................'
+      ],
+      walk2: [
+        '....H...HH...H....',
+        '....HG.HGGH.GH....',
+        '....GGJGGGGJGG....',
+        '....GGGGGGGGGG....',
+        '....XXXXXXXXXX....',
+        '...XOOOOOOOOOOX...',
+        '...XOOOOOOOOOOX...',
+        '.XXOOkkOOOOkkOOXX.',
+        '.OOOOkkOOOOkkOOOO.',
+        '.OOOOOOOOOOOOOOOO.',
+        '...OOOOOOOOOOOO...',
+        '...OZZZZZZZZZZO...',
+        '..ZZ..ZZ..ZZ..ZZ..',
+        '..ZZ...Z..Z...ZZ..',
+        '..................',
+        '..................',
+        '..................',
+        '..................'
+      ],
+      blink: [
+        '....H...HH...H....',
+        '....HG.HGGH.GH....',
+        '....GGJGGGGJGG....',
+        '....GGGGGGGGGG....',
+        '....XXXXXXXXXX....',
+        '...XOOOOOOOOOOX...',
+        '...XOOOOOOOOOOX...',
+        '.XXOOOOOOOOOOOOXX.',
+        '.OOOOkkOOOOkkOOOO.',
+        '.OOOOOOOOOOOOOOOO.',
+        '...OOOOOOOOOOOO...',
+        '...OZZZZZZZZZZO...',
+        '...ZZ.ZZ..ZZ.ZZ...',
+        '...ZZ.ZZ..ZZ.ZZ...',
+        '..................',
+        '..................',
+        '..................',
+        '..................'
+      ],
+      hop: [
+        '....HG.HGGH.GH....',
+        '....GGJGGGGJGG....',
+        '....GGGGGGGGGG....',
+        '....XXXXXXXXXX....',
+        '...XOOOOOOOOOOX...',
+        '...XOOOOOOOOOOX...',
+        '.XXOOkkOOOOkkOOXX.',
+        '.OOOOkkOOOOkkOOOO.',
+        '.OOOOOOOOOOOOOOOO.',
+        '...OOOOOOOOOOOO...',
+        '...OZZZZZZZZZZO...',
+        '....ZZ.ZZ.ZZ.ZZ...',
+        '..................',
+        '..................',
+        '..................',
+        '..................',
+        '..................',
+        '..................'
+      ]
+    }
+  };
 
-  const SPRITE_BLINK = [
-    '......YY......',
-    '.....YWWY.....',
-    '..............',
-    '...KK....KK...',
-    '..KBLK..KLBK..',
-    '..KBBBBBBBBK..',
-    '.KBLBBBBBBBPK.',
-    '.KBBBBBBBBBBK.',
-    '.KBBKKBBKKBBK.',
-    '.KBRBPBBPBRBK.',
-    '..KBPPPPPPBK..',
-    '...KKKKKKKK...',
-    '...KK....KK...',
-    '..............'
-  ];
-
-  const SPRITE_HOP = [
-    '.....YWWY.....',
-    '......YY......',
-    '...KK....KK...',
-    '..KBLK..KLBK..',
-    '..KBBBBBBBBK..',
-    '.KBLBBBBBBBPK.',
-    '.KBBWKBBWKBBK.',
-    '.KBBKKBBKKBBK.',
-    '.KBRBPBBPBRBK.',
-    '..KBPPPPPPBK..',
-    '...KKKKKKKK...',
-    '....KK..KK....',
-    '..............',
-    '..............'
-  ];
-
-  const SPRITE_WALK2 = [
-    '......YY......',
-    '.....YWWY.....',
-    '..............',
-    '...KK....KK...',
-    '..KBLK..KLBK..',
-    '..KBBBBBBBBK..',
-    '.KBLBBBBBBBPK.',
-    '.KBBWKBBWKBBK.',
-    '.KBBKKBBKKBBK.',
-    '.KBRBPBBPBRBK.',
-    '..KBPPPPPPBK..',
-    '...KKKKKKKK...',
-    '..KK......KK..',
-    '..............'
-  ];
+  function getActivePetDef() {
+    return PETS[latestState.modelKey] || PETS.hydrogen;
+  }
 
   const petState = {
     x: 24,
@@ -1084,21 +1451,25 @@
     bubbleTimer = setTimeout(() => petBubble.classList.remove('show'), 2800);
   }
 
-  function spawnSparkles(x, y, count) {
-    const colors = ['#4285f4', '#ea4335', '#fbbc05', '#34a853', '#9b72cb'];
+  function spawnSparkles(x, y, count, ambientOnly) {
+    const def = getActivePetDef();
+    const colors = ambientOnly && def.ambientColors ? def.ambientColors : def.colors;
     for (let i = 0; i < count; i++) {
       petState.sparkles.push({
-        x: x + (Math.random() - 0.5) * 26,
-        y: y + (Math.random() - 0.5) * 14,
-        vx: (Math.random() - 0.5) * 1.4,
-        vy: -0.6 - Math.random() * 1.2,
-        life: 24 + Math.random() * 14,
+        x: x + (Math.random() - 0.5) * 32,
+        y: y + (Math.random() - 0.5) * 18,
+        vx: (Math.random() - 0.5) * (ambientOnly ? 0.35 : 1.5),
+        vy: ambientOnly ? (-0.25 - Math.random() * 0.4) : (-0.7 - Math.random() * 1.2),
+        life: ambientOnly ? (26 + Math.random() * 14) : (24 + Math.random() * 14),
+        size: ambientOnly ? 2 : 3,
         color: colors[Math.floor(Math.random() * colors.length)]
       });
     }
   }
 
   petStage.addEventListener('click', () => {
+    const def = getActivePetDef();
+    const spriteW = def.idle[0].length * def.px;
     if (petState.jumpY === 0) {
       petState.vy = -4.6;
     }
@@ -1106,11 +1477,11 @@
       petState.pendingClickWalk = true;
       petState.clickWalkUntil = 0;
     }
-    spawnSparkles(petState.x + 21, 36, 8);
+    spawnSparkles(petState.x + spriteW / 2, 36, 9, false);
     const msgs = [
+      latestState.modelName + ' 为你效劳！',
       '还剩 ' + formatK(latestState.remainingTokens) + '，稳得很！',
       '当前缓存命中 ' + latestState.cacheHitRate + '% ✨',
-      '已累计调用 ' + latestState.toolCalls + ' 次工具啦',
       latestState.compacts > 0 ? '已自动压缩 ' + latestState.compacts + ' 次' : '记忆 100% 完整无损！'
     ];
     showPetSpeech(msgs[Math.floor(Math.random() * msgs.length)]);
@@ -1118,7 +1489,7 @@
 
   function drawPixelPet() {
     const w = petStage.clientWidth || 200;
-    const h = petStage.clientHeight || 64;
+    const h = petStage.clientHeight || 72;
     if (petCanvas.width !== w || petCanvas.height !== h) {
       petCanvas.width = w;
       petCanvas.height = h;
@@ -1127,6 +1498,10 @@
     pCtx.clearRect(0, 0, w, h);
 
     petState.tick++;
+    const def = getActivePetDef();
+    const cols = def.idle[0].length;
+    const rows = def.idle.length;
+    const spriteW = cols * def.px;
 
     // Click-triggered jump physics
     const isJumping = petState.jumpY < 0 || petState.vy < 0;
@@ -1146,42 +1521,51 @@
     // Slow walk while AI is working, or for 3s after a click-jump when idle
     const nowMs = performance.now();
     const isWalking = (petState.jumpY === 0 && petState.vy === 0) && (latestState.isWorking || nowMs < petState.clickWalkUntil);
-    const maxX = Math.max(30, w - 46);
+    const maxX = Math.max(12, w - spriteW - 8);
     if (isWalking) {
       petState.x += petState.dir * 0.35;
       if (petState.x >= maxX) { petState.x = maxX; petState.dir = -1; }
       if (petState.x <= 8) { petState.x = 8; petState.dir = 1; }
+    } else if (petState.x > maxX) {
+      petState.x = maxX;
+    }
+
+    // Ambient stardust particles for Lv.2 / Lv.3 evolved pets
+    if (def.ambient && petState.tick % (cols >= 18 ? 18 : 34) === 0) {
+      spawnSparkles(petState.x + spriteW / 2, 34, 1, true);
     }
 
     // Blink logic
     petState.blinkTimer--;
     if (petState.blinkTimer < -8) petState.blinkTimer = 85 + Math.floor(Math.random() * 90);
 
-    // Subtle ground shadow + pixel stars floor
+    // Subtle ground shadow + pixel floor
     const groundY = h - 7;
     pCtx.fillStyle = isDarkMode() ? 'rgba(138, 180, 248, 0.14)' : 'rgba(66, 133, 244, 0.12)';
     pCtx.fillRect(0, groundY, w, 1);
 
-    const shadowW = Math.max(12, Math.round(26 + petState.jumpY * 0.4));
+    const shadowW = Math.max(14, Math.round(spriteW * 0.62 + petState.jumpY * 0.4));
     pCtx.fillStyle = 'rgba(0, 0, 0, 0.14)';
-    pCtx.fillRect(Math.round(petState.x + (42 - shadowW) / 2), groundY - 2, shadowW, 3);
+    pCtx.fillRect(Math.round(petState.x + (spriteW - shadowW) / 2), groundY - 2, shadowW, 3);
 
     // Choose sprite frame
     const walkPhase = Math.floor(petState.tick / 14) % 2;
-    let sprite = SPRITE_IDLE;
+    let sprite = def.idle;
     if (petState.jumpY < -2) {
-      sprite = SPRITE_HOP;
+      sprite = def.hop;
     } else if (petState.blinkTimer <= 0) {
-      sprite = SPRITE_BLINK;
+      sprite = def.blink;
     } else if (isWalking && walkPhase === 1) {
-      sprite = SPRITE_WALK2;
+      sprite = def.walk2;
     }
 
-    // Gentle 1px footstep cadence only while walking
+    // Align lowest occupied pixel row directly onto groundY
+    let lastRow = rows - 1;
+    while (lastRow > 0 && !/[^.]/.test(def.idle[lastRow])) lastRow--;
+    const feetHeight = (lastRow + 1) * def.px;
     const stepBob = isWalking && walkPhase === 1 ? -1 : 0;
-    const px = 3; // 14 * 3 = 42px sprite
     const drawX = Math.round(petState.x);
-    const drawY = Math.round(groundY - 42 + petState.jumpY + stepBob);
+    const drawY = Math.round(groundY - feetHeight + petState.jumpY + stepBob);
 
     for (let r = 0; r < sprite.length; r++) {
       const row = sprite[r];
@@ -1189,18 +1573,17 @@
         const ch = row[c];
         if (ch === '.') continue;
         const colIdx = petState.dir === -1 ? (row.length - 1 - c) : c;
-        let color = PAL[ch];
-        // Change star gem color dynamically with context status
+        let color = PAL[ch] || '#ffffff';
         if (ch === 'Y' && latestState.pct >= 85) color = '#ea4335';
         pCtx.fillStyle = color;
-        pCtx.fillRect(drawX + colIdx * px, drawY + r * px, px, px);
+        pCtx.fillRect(drawX + colIdx * def.px, drawY + r * def.px, def.px, def.px);
       }
     }
 
     // Sweat drop pixel if >= 85%
     if (latestState.pct >= 85 && Math.floor(petState.tick / 12) % 2 === 0) {
       pCtx.fillStyle = PAL.C;
-      pCtx.fillRect(drawX + 38, drawY + 18, 3, 4);
+      pCtx.fillRect(drawX + spriteW - 4, drawY + 18, 3, 4);
     }
 
     // Sparkle particles
@@ -1210,7 +1593,7 @@
       sp.y += sp.vy;
       sp.life--;
       pCtx.fillStyle = sp.color;
-      pCtx.fillRect(Math.round(sp.x), Math.round(sp.y), 3, 3);
+      pCtx.fillRect(Math.round(sp.x), Math.round(sp.y), sp.size || 3, sp.size || 3);
       if (sp.life <= 0) petState.sparkles.splice(i, 1);
     }
 
@@ -1220,7 +1603,9 @@
   // =========================================================
   // 3. Dashboard Data & DOM Updates
   // =========================================================
+  const modelBadge = document.getElementById('modelBadge');
   const modelIcon = document.getElementById('modelIcon');
+  const modelLabel = document.getElementById('modelLabel');
   const convTitle = document.getElementById('convTitle');
   const latencyChip = document.getElementById('latencyChip');
   const latencySubChip = document.getElementById('latencySubChip');
@@ -1417,6 +1802,11 @@
         petState.clickWalkUntil = 0;
       }
 
+      const nextModelKey = data.modelKey || 'hydrogen';
+      const nextModelName = data.modelName || 'Gemini 4 Hydrogen';
+      const nextModelFamily = data.modelFamily || 'gemini';
+      const modelChanged = latestState.modelKey && latestState.modelKey !== nextModelKey;
+
       latestState = {
         pct,
         usedTokens: used,
@@ -1424,8 +1814,21 @@
         compacts,
         isWorking: nextWorking,
         toolCalls: data.toolCalls || 0,
-        cacheHitRate: data.cacheHitRate || 0
+        cacheHitRate: data.cacheHitRate || 0,
+        modelKey: nextModelKey,
+        modelName: nextModelName,
+        modelFamily: nextModelFamily
       };
+
+      const isClaude = nextModelFamily === 'claude';
+      modelLabel.textContent = nextModelName;
+      modelLabel.classList.toggle('claude-text', isClaude);
+      modelBadge.classList.toggle('claude-badge', isClaude);
+      modelIcon.innerHTML = isClaude ? CLAUDE_SVG : GEMINI_SVG;
+      if (modelChanged) {
+        const def = getActivePetDef();
+        spawnSparkles(petState.x + (def.idle[0].length * def.px) / 2, 34, 10, false);
+      }
 
       convTitle.textContent = data.title || '当前对话';
       latencyChip.textContent = data.avgLatencySec ? ('均耗时 ' + formatSec(data.avgLatencySec)) : '响应 --';

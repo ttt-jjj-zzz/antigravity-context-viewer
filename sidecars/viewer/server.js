@@ -89,6 +89,29 @@ function formatToolLabel(tc) {
   return { label, detail: detail.replace(/^"+|"+$/g, '').trim().slice(0, 36) };
 }
 
+function classifyModel(rawModel) {
+  const clean = (rawModel || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+  if (/carbon/i.test(clean)) {
+    return { modelKey: 'carbon', modelName: clean || 'Gemini 4 Carbon', modelFamily: 'gemini' };
+  }
+  if (/neon/i.test(clean)) {
+    return { modelKey: 'neon', modelName: clean || 'Gemini 4 Neon', modelFamily: 'gemini' };
+  }
+  if (/hydrogen/i.test(clean)) {
+    return { modelKey: 'hydrogen', modelName: clean || 'Gemini 4 Hydrogen', modelFamily: 'gemini' };
+  }
+  if (/opus/i.test(clean)) {
+    return { modelKey: 'opus', modelName: clean || 'Claude Opus 5.5', modelFamily: 'claude' };
+  }
+  if (/sonnet|claude/i.test(clean)) {
+    return { modelKey: 'sonnet', modelName: clean || 'Claude Sonnet 5.5', modelFamily: 'claude' };
+  }
+  if (clean) {
+    return { modelKey: 'hydrogen', modelName: clean, modelFamily: 'gemini' };
+  }
+  return { modelKey: 'hydrogen', modelName: 'Gemini 4 Hydrogen', modelFamily: 'gemini' };
+}
+
 function downsamplePoints(points, maxPoints) {
   if (points.length <= maxPoints) return points;
   const result = [];
@@ -119,6 +142,7 @@ function parseTranscript(item) {
   let lastTsMs = 0;
   let activeTurnStartMs = 0;
   let isTurnActive = false;
+  let detectedRawModel = '';
   let fallbackTitle = '';
   let currentEpochPoints = [];
   const allPoints = [];
@@ -148,12 +172,22 @@ function parseTranscript(item) {
           isTurnActive = true;
           if (tsMs > 0) activeTurnStartMs = tsMs;
           pendingTools = [];
-          if (!fallbackTitle && typeof s.content === 'string') {
-            const cleaned = s.content
-              .replace(/<USER_REQUEST>|<\/USER_REQUEST>/g, '')
-              .replace(/<ADDITIONAL_METADATA>[\s\S]*/g, '')
-              .trim();
-            if (cleaned) fallbackTitle = cleaned.split(/\r?\n/)[0].slice(0, 32);
+          if (typeof s.content === 'string') {
+            const scIdx = s.content.indexOf('<USER_SETTINGS_CHANGE>');
+            if (scIdx !== -1) {
+              const scBlock = s.content.slice(scIdx);
+              const mm = scBlock.match(/changed setting `Model Selection` from .*? to ([^\r\n]+?)\.(?:\s|$)/i);
+              if (mm && mm[1]) {
+                detectedRawModel = mm[1].trim();
+              }
+            }
+            if (!fallbackTitle) {
+              const cleaned = s.content
+                .replace(/<USER_REQUEST>|<\/USER_REQUEST>/g, '')
+                .replace(/<ADDITIONAL_METADATA>[\s\S]*/g, '')
+                .trim();
+              if (cleaned) fallbackTitle = cleaned.split(/\r?\n/)[0].slice(0, 32);
+            }
           }
         } else if (s.type === 'PLANNER_RESPONSE') {
           aiSteps++;
@@ -266,8 +300,13 @@ function parseTranscript(item) {
       ? Math.round(turnDurations[turnDurations.length - 1] * 10) / 10
       : null;
 
+  const modelInfo = classifyModel(detectedRawModel);
+
   const parsed = {
     fallbackTitle,
+    modelKey: modelInfo.modelKey,
+    modelName: modelInfo.modelName,
+    modelFamily: modelInfo.modelFamily,
     latestInput,
     latestCache,
     latestOutput,
@@ -352,7 +391,9 @@ function getConversationData(targetId, overrideLimit) {
       totalLimit,
       limitLabel,
       activeScale,
-      modelName: 'Gemini',
+      modelKey: 'hydrogen',
+      modelName: 'Gemini 4 Hydrogen',
+      modelFamily: 'gemini',
       pct: 0,
       remainingTokens: totalLimit,
       compactionCount: 0,
@@ -414,7 +455,9 @@ function getConversationData(targetId, overrideLimit) {
     totalLimit,
     limitLabel,
     activeScale,
-    modelName: 'Gemini',
+    modelKey: stats.modelKey,
+    modelName: stats.modelName,
+    modelFamily: stats.modelFamily,
     pct,
     remainingTokens,
     compactionCount: stats.compactionCount,
