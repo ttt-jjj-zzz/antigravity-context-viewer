@@ -8,11 +8,11 @@ English | [简体中文](#简体中文)
 
 ## 简体中文
 
-### 📸 实机效果预览
+### 📸 双品牌实机效果预览（随当前模型自动切换）
 
-<p align="center">
-  <img src="assets/preview.png" width="380" alt="Antigravity Context Viewer 实机效果预览" />
-</p>
+| Google · Gemini 极光主题 | Anthropic · Claude 暖羊皮纸主题 |
+| :---: | :---: |
+| <img src="assets/preview.png" width="340" alt="Gemini 主题实机效果" /> | <img src="assets/preview-claude.png" width="340" alt="Claude 主题实机效果" /> |
 
 ### 👾 5 款模型专属像素宠物（自动识别切换）
 
